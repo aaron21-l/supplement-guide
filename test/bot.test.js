@@ -18,7 +18,6 @@ test('text reply carries tappable links', async () => { const x = await send(msg
 test('image goes to AI as base64', async () => { const x = await send({ message: { type: 'image', id: '9' } }, good); assert.equal(x.ai.messages[0].content[0].source.data, 'AQID'); });
 test('AI failure falls back to keywords', async () => { const x = await send(msg('七天根治，快匯款')); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); });
 test('AI failure never calls an unflagged message fine', async () => { const x = await send(msg('這個好嗎')); assert.match(x.out, /還不能判斷/); });
-test('groups are ignored', async () => { const x = await send({ ...msg('hi'), source: { type: 'group' } }, good); assert.equal(x.calls.length, 0); });
 test('warning offers a family button within the URI limit', async () => { const x = await send(msg('七天根治，快匯款'), good); const u = x.msgs.at(-1).template.actions[0].uri; assert.ok(u.length <= 1000); assert.match(decodeURIComponent(u), /可以幫我看看嗎/); });
 test('Taiwanese clip comes from the same site', async () => { const x = await send(msg('七天根治'), good); assert.equal(x.msgs[1].originalContentUrl, 'https://w.test/audio/danger.mp3'); });
 
@@ -29,3 +28,18 @@ test('page button explains itself before LINE is set up', async () => { const r 
 test('status page with nothing set lists every missing key', async () => { const t = await (await get('/status', {})).text(); assert.equal(t.match(/❌/g).length, 4); assert.match(t, /https:\/\/w\.test\/webhook/); });
 test('status page never shows a key', async () => { const e = { LINE_CHANNEL_SECRET: 'SECRET1', LINE_CHANNEL_ACCESS_TOKEN: 'SECRET2', ANTHROPIC_API_KEY: 'SECRET3' }; const t = await (await get('/status', e, { ...info, endpoint: { endpoint: 'https://w.test/webhook', active: true }, models: {} })).text(); assert.equal(t.match(/✅/g).length, 4); assert.doesNotMatch(t, /SECRET\d/); assert.doesNotMatch(t, /<b>/); });
 test('works without an AI key', async () => { const k = env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_API_KEY; try { const x = await send(msg('七天根治，快匯款')); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); } finally { env.ANTHROPIC_API_KEY = k; } });
+
+const inGroup = (text, more = {}) => ({ source: { type: 'group', groupId: 'G', userId: 'U' }, message: { type: 'text', id: '1', text, quoteToken: 'q', ...more } });
+const AD = '阿姨分享：這款葉黃素兩週見效，黃斑部病變都消失了，今天只要990元，加賴訂購';
+const chat = AI({ level: 'chat', text: '一般人不用天天吃', reasons: [], steps: [], links: ['red-yeast-rice'] });
+test('group: family chat stays silent and never leaves the program', async () => { for (const t of ['早安，今天天氣很好，記得多喝水喔', '我轉帳 500 給你了，記得看一下', '我把停車費轉帳給你囉 200 元', '媽今天去醫院治療膝蓋，三點到家', '爸血糖有點高，晚餐少吃一點飯', '益生菌好吃嗎', '下午三點在捷運站等，票 200 元我先付']) { const x = await send(inGroup(t), good); assert.equal(x.calls.length, 0, t); } });
+test('group: an ad gets one short quoted warning, no family button', async () => { const x = await send(inGroup(AD), good); assert.match(x.out, /紅燈/); assert.equal(x.msgs[0].quoteToken, 'q'); assert.equal(x.out.match(/https:/g).length, 1); assert.deepEqual(x.msgs.map(m => m.type), ['text', 'audio']); assert.ok(!x.calls.some(c => c.u.includes('loading'))); });
+test('group: a message the AI finds harmless stays silent', async () => { const x = await send(inGroup('媽，益生菌我幫你買好了，一共 500 元'), chat); assert.ok(x.ai); assert.equal(x.out, undefined); });
+test('group: scam without a product is checked', async () => { const x = await send(inGroup('恭喜您中獎了，請先匯款保證金才能領取'), good); assert.match(x.out, /紅燈/); });
+test('group: when AI is down only clear cases speak', async () => { assert.match((await send(inGroup(AD))).out, /關鍵字初步檢查/); assert.equal((await send(inGroup('這款魚油品質有保證，團購一瓶 500 元'))).out, undefined); });
+test('group: calling the helper gets an answer', async () => { const x = await send(inGroup('小幫手，紅麴可以天天吃嗎？'), chat); assert.match(x.out, /不用天天吃/); assert.match(JSON.stringify(x.ai.messages), /<訊息>\\n紅麴可以天天吃嗎？/); });
+test('group: a real mention works even under another name', async () => { const x = await send(inGroup('@Team25 魚油有用嗎', { mention: { mentionees: [{ index: 0, length: 7, type: 'user', isSelf: true }] } }), chat); assert.match(JSON.stringify(x.ai.messages), /<訊息>\\n魚油有用嗎/); });
+test('group: calling with nothing else explains how to ask, without AI', async () => { const x = await send(inGroup('小幫手'), good); assert.match(x.out, /後面打/); assert.equal(x.ai, undefined); });
+test('group: quoting a picture sends that picture', async () => { const x = await send(inGroup('小幫手 這是真的嗎', { quotedMessageId: '77' }), good); assert.ok(x.calls.some(c => c.u.includes('/77/content'))); assert.equal(x.ai.messages[0].content[0].type, 'image'); });
+test('group: pictures nobody asked about are not read', async () => { const x = await send({ source: { type: 'group' }, message: { type: 'image', id: '9' } }, good); assert.equal(x.calls.length, 0); });
+test('group: introduces itself on joining', async () => { const x = await send({ type: 'join', source: { type: 'group' } }, good); assert.match(x.out, /移出群組/); assert.equal(x.ai, undefined); });
