@@ -7,6 +7,10 @@ compatibility_flags = ["nodejs_compat"]
 # 合併前的預覽版。留空就好：預覽版不會拿到 LINE 和 Claude 的金鑰
 previews = {}
 
+# 程式固定在東京執行。Google 的 AI 不開放香港等地，台灣的連線有時會被分到那裡
+[placement]
+region = "aws:ap-northeast-1"
+
 # 網頁放在 docs/，和機器人一起上線
 [assets]
 directory = "./docs"
@@ -15,4 +19,5 @@ directory = "./docs"
 enabled = true
 
 # 金鑰不寫在這裡。請到 Cloudflare 的 Settings → Variables and Secrets 新增：
-# LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN、ANTHROPIC_API_KEY
+# LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN，
+# 以及 GEMINI_API_KEY（Google 免費版）或 ANTHROPIC_API_KEY（Claude）擇一

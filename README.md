@@ -25,15 +25,16 @@
 2. 在 https://manager.line.biz 的設定裡啟用 Messaging API，選一個 Provider（選定後不能改）。
 
 ### 4. 把密鑰填進 Cloudflare
-在 Cloudflare 打開 `supplement-guide` → **Settings** → **Variables and Secrets**，新增三筆，類型都選 **Secret**：
+在 Cloudflare 打開 `supplement-guide` → **Settings** → **Variables and Secrets**，新增三筆，類型都選 **Secret**。AI 金鑰兩種擇一：
 
 | 名稱 | 從哪裡拿 |
 |---|---|
 | `LINE_CHANNEL_SECRET` | https://developers.line.biz/console/ → 你的 channel → Basic settings → Channel secret |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 同一個 channel → Messaging API → Channel access token，按 Issue |
-| `ANTHROPIC_API_KEY` | https://platform.claude.com 建立 API key，要先有額度 |
+| `GEMINI_API_KEY`（有免費額度） | https://aistudio.google.com/apikey 按 Create API key。Google 規定滿 18 歲才能使用 |
+| 或 `ANTHROPIC_API_KEY`（要付費） | https://platform.claude.com 建立 API key，要先有額度 |
 
-密鑰只貼在這裡。不要寫進檔案、不要放上 GitHub、不要貼在聊天裡。還沒有 `ANTHROPIC_API_KEY` 也能先測，機器人會改用關鍵字檢查。
+密鑰只貼在這裡。不要寫進檔案、不要放上 GitHub、不要貼在聊天裡。還沒有 AI 金鑰也能先測，機器人會改用關鍵字檢查。兩種 AI 金鑰都填時，會用 Claude。
 
 ### 5. 接上 LINE
 1. 在 LINE Developers 的 Messaging API 分頁，把 Webhook URL 填成 `https://你的網址/webhook`，按 **Verify**，出現 Success 後打開 **Use webhook**。
@@ -55,6 +56,12 @@
 
 **隱私：** 群組訊息會先在程式裡比對關鍵字。只有像廣告、或有人叫「小幫手」的那一則才會交給 AI，其他訊息不送出、也不保存。機器人加入群組時會自己說明這件事。
 
+## 用 Google 免費版要知道的事
+- Google 可能用送出的內容改進產品，也可能有人工查看，而且要求不要傳送敏感或個人資料。機器人會自動改用符合這一點的隱私說明，並先遮住文字裡的手機、身分證、信箱和長串號碼。**圖片裡的個資沒辦法自動遮，要請使用者自己先遮。**
+- 每天有次數上限，實際數字看 https://aistudio.google.com/rate-limit 。程式會先用 Gemini 3.8 Flash，用完或忙線時換 Gemini 3.5 Flash-Lite，再不行才改用關鍵字檢查。群組自動檢查則先用 Flash-Lite。
+- Google 條款不允許用來提供醫療建議。機器人只查證廣告說法和提供一般資訊，個人能不能吃、吃多少，一律請對方問醫師或藥師。
+- 正式給大眾使用前，建議改用付費方案，內容就不會拿去改進產品。
+
 ## 之後要修改
 改好的檔案進到 GitHub 的 `main`，Cloudflare 就會自動重新上線。
 
@@ -63,7 +70,7 @@
 - 群組裡的圖片不會自動檢查，要有人用「回覆」引用那張圖並打「小幫手」，或單獨傳給機器人。
 - AI 出錯或超過 22 秒時，改用關鍵字檢查並註明。
 - Cloudflare 免費方案每天 10 萬次請求，每次 10 毫秒運算時間。很大的圖片可能失敗，請改傳文字。
-- 機器人使用 Claude Opus 5.6，Anthropic 會保留資料 30 天。AI 拒答時會自動換另一個 Claude 模型。
+- 用 Claude 金鑰時，機器人使用 Claude Opus 5.6，Anthropic 會保留資料 30 天。AI 拒答時會自動換另一個 Claude 模型。
 - 任何人加好友都會用到你的 AI 額度。建議不要打開自動加值。
 - 產品價格引用自 NutrientCompare，是抄錄當時的數字。正式公開前，請寫信到 hello@nutrientcompare.com 取得同意。
 - 台語語音由陽明交通大學台語語音合成網站（http://tts001.ivoice.tw:8804/ ）產生，不得大量用於商用，商業需求請洽長問科技。

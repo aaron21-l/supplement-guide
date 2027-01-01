@@ -1,13 +1,14 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto';
 import bot from '../src/index.js';
 const env = { LINE_CHANNEL_SECRET: 's', LINE_CHANNEL_ACCESS_TOKEN: 't', ANTHROPIC_API_KEY: 'k' };
-async function send(ev, ai, sig) {
+async function send(ev, ai, sig, e = env) {
   const calls = []; globalThis.fetch = async (u, o) => { u = String(u); calls.push({ u, b: typeof o?.body === 'string' ? JSON.parse(o.body) : null });
     if (u.includes('anthropic')) return ai ? Response.json(ai) : Response.json({ type: 'error', error: { type: 'api_error', message: 'x' } }, { status: 500 });
+    if (u.includes('generativelanguage')) { const x = ai?.(u); return x ? Response.json(x) : Response.json({ error: { code: 429 } }, { status: 429 }); }
     if (u.includes('/content')) return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } });
     return Response.json({}); };
   const raw = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, ...ev }] }), w = [];
-  const r = await bot.fetch(new Request('https://w.test/webhook', { method: 'POST', body: raw, headers: { 'x-line-signature': sig ?? createHmac('sha256', 's').update(raw).digest('base64') } }), env, { waitUntil: p => w.push(p) });
+  const r = await bot.fetch(new Request('https://w.test/webhook', { method: 'POST', body: raw, headers: { 'x-line-signature': sig ?? createHmac('sha256', 's').update(raw).digest('base64') } }), e, { waitUntil: p => w.push(p) });
   await Promise.all(w); const msgs = calls.find(c => c.u.endsWith('/reply'))?.b.messages; return { msgs, r, calls, ai: calls.find(c => c.u.includes('anthropic'))?.b, out: calls.find(c => c.u.endsWith('/reply'))?.b.messages[0].text };
 }
 const AI = o => ({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(o) }] });
@@ -25,7 +26,7 @@ const get = async (path, e, replies = {}) => { globalThis.fetch = async u => { c
 const info = { '/info': { basicId: '@123abc', displayName: '小幫手<b>' } };
 test('page button leads to the add-friend page', async () => { const r = await get('/line', env, info); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://line.me/R/ti/p/%40123abc'); });
 test('page button explains itself before LINE is set up', async () => { const r = await get('/line', {}); assert.equal(r.status, 200); assert.match(await r.text(), /還沒開放/); });
-test('status page with nothing set lists every missing key', async () => { const t = await (await get('/status', {})).text(); assert.equal(t.match(/❌/g).length, 4); assert.match(t, /https:\/\/w\.test\/webhook/); });
+test('status page with nothing set lists every missing key', async () => { const t = await (await get('/status', {})).text(); assert.equal(t.match(/❌/g).length, 4); assert.match(t, /https:\/\/w\.test\/webhook/); assert.match(t, /GEMINI_API_KEY/); });
 test('status page never shows a key', async () => { const e = { LINE_CHANNEL_SECRET: 'SECRET1', LINE_CHANNEL_ACCESS_TOKEN: 'SECRET2', ANTHROPIC_API_KEY: 'SECRET3' }; const t = await (await get('/status', e, { ...info, endpoint: { endpoint: 'https://w.test/webhook', active: true }, models: {} })).text(); assert.equal(t.match(/✅/g).length, 4); assert.doesNotMatch(t, /SECRET\d/); assert.doesNotMatch(t, /<b>/); });
 test('works without an AI key', async () => { const k = env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_API_KEY; try { const x = await send(msg('七天根治，快匯款')); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); } finally { env.ANTHROPIC_API_KEY = k; } });
 
@@ -43,3 +44,18 @@ test('group: calling with nothing else explains how to ask, without AI', async (
 test('group: quoting a picture sends that picture', async () => { const x = await send(inGroup('小幫手 這是真的嗎', { quotedMessageId: '77' }), good); assert.ok(x.calls.some(c => c.u.includes('/77/content'))); assert.equal(x.ai.messages[0].content[0].type, 'image'); });
 test('group: pictures nobody asked about are not read', async () => { const x = await send({ source: { type: 'group' }, message: { type: 'image', id: '9' } }, good); assert.equal(x.calls.length, 0); });
 test('group: introduces itself on joining', async () => { const x = await send({ type: 'join', source: { type: 'group' } }, good); assert.match(x.out, /移出群組/); assert.equal(x.ai, undefined); });
+
+const gEnv = { LINE_CHANNEL_SECRET: 's', LINE_CHANNEL_ACCESS_TOKEN: 't', GEMINI_API_KEY: ' g\n' };
+const G = o => ({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '想一下', thought: true }, { text: JSON.stringify(o) }] } }] });
+const bad = { level: 'danger', text: '有誇大跡象', reasons: [], steps: [], links: ['claims'] };
+const gem = x => x.calls.filter(c => c.u.includes('generativelanguage'));
+test('google: answers text with the same rules and format', async () => { const x = await send(msg('苦瓜根治糖尿病'), () => G(bad), undefined, gEnv); assert.match(x.out, /紅燈/); assert.match(x.out, /#claims/); const b = gem(x)[0].b; assert.match(b.systemInstruction.parts[0].text, /分級：danger/); assert.equal(b.generationConfig.responseJsonSchema.required.length, 5); assert.ok(!x.calls.some(c => c.u.includes('anthropic'))); });
+test('google: screenshots are sent as images', async () => { const x = await send({ message: { type: 'image', id: '9' } }, () => G(bad), undefined, gEnv); assert.equal(gem(x)[0].b.contents[0].parts[0].inlineData.data, 'AQID'); assert.match(x.out, /紅燈/); });
+test('google: a used-up model falls through to the next one', async () => { const x = await send(msg('苦瓜根治糖尿病'), u => u.includes('lite') && G(bad), undefined, gEnv); assert.equal(gem(x).length, 2); assert.doesNotMatch(x.out, /關鍵字初步檢查/); });
+test('google: when every quota is gone, keywords take over', async () => { const x = await send(msg('七天根治，快匯款'), () => null, undefined, gEnv); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); });
+test('google: blocked or malformed answers are never shown', async () => { for (const a of [{ promptFeedback: { blockReason: 'OTHER' } }, { candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"level' }] } }] }, G({ level: 'great', text: 'x' })]) { const x = await send(msg('七天根治，快匯款'), () => a, undefined, gEnv); assert.match(x.out, /關鍵字初步檢查/); } });
+test('google: group watching uses the larger quota first', async () => { const x = await send(inGroup(AD), () => G(bad), undefined, gEnv); assert.match(gem(x)[0].u, /flash-lite/); });
+test('Claude is used when both keys exist', async () => { const x = await send(msg('苦瓜根治糖尿病'), good, undefined, { ...env, GEMINI_API_KEY: 'g' }); assert.ok(x.ai); assert.equal(gem(x).length, 0); });
+test('privacy note matches the service in use', async () => { const f = e => send({ type: 'follow' }, null, undefined, e), j = e => send({ type: 'join', source: { type: 'group' } }, null, undefined, e); for (const s of [f, j]) { assert.match((await s(gEnv)).out, /Google.*人工查看/); assert.match((await s(env)).out, /Claude.*30 天/); assert.match((await s({ ...env, ANTHROPIC_API_KEY: '' })).out, /不會交給 AI/); } });
+test('personal details are hidden before the AI sees them', async () => { const x = await send(msg('王小姐 0912-345-678，A123456789，a.b@mail.com，帳號 012-345678901234，原價 2,980 元，165，https://x.tw/p/1234567890123'), () => G(bad), undefined, gEnv); const s = gem(x)[0].b.contents[0].parts.at(-1).text; for (const v of ['0912', 'A1234', 'mail.com', '345678901234']) assert.ok(!s.includes(v), v); for (const v of ['2,980', '165', '/p/1234567890123']) assert.ok(s.includes(v), v); });
+test('group: the account name also works as a call', async () => { const x = await send(inGroup('照妖鏡，魚油有用嗎'), () => G({ ...bad, level: 'chat', text: '幫助很小' }), undefined, gEnv); assert.match(x.out, /幫助很小/); assert.match(JSON.stringify(gem(x)[0].b), /<訊息>\\n魚油有用嗎/); });
