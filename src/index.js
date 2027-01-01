@@ -8,7 +8,21 @@ const TAI = globalThis.TAI ?? {};
 // LINE 內建的瀏覽器在部分手機上不能唸國語，所以請 LINE 改用手機的瀏覽器打開
 const link = (site, k) => `${site}?openExternalBrowser=1#${k}`;
 const SCHEMA_LEVELS = { danger: 1, caution: 1, ok: 1, chat: 1 };
-const LV = { danger: '🔴 紅燈：' + V.danger, caution: '🟡 黃燈：' + V.caution, ok: '⚪ ' + V.ok };
+// 固定文字的兩種語言。回覆內容由 AI 用對方的語言寫；中文以外的語言，標題和按鈕用英文
+const EN = {
+  LV: { danger: "🔴 Red: Don't buy it or send money for now", caution: '🟡 Yellow: Check before you decide', ok: "⚪ No clear warning signs, but that doesn't mean it works" },
+  LK: { all: '12 common supplements', claims: 'Warning signs in ads', label: 'The official health food mark', help: 'Helplines', 'fish-oil': 'Fish oil', lutein: 'Lutein', probiotic: 'Probiotics', 'red-yeast-rice': 'Red yeast rice', glucosamine: 'Glucosamine', calcium: 'Calcium', 'b-complex': 'B vitamins', curcumin: 'Curcumin', coq10: 'CoQ10', collagen: 'Collagen', 'bitter-melon': 'Bitter melon', enzymes: 'Enzymes' },
+  why: 'What to watch for', next: 'What to do next', more: 'Read more (in Chinese)', q: x => `"${x}": `,
+  basic: '(AI is unavailable right now. This is only a keyword check and may miss things.)',
+  share: a => `I got a message about a supplement. The ad checker says: ${EN.LV[a.level].slice(3)}. Could you take a look?`, alt: 'Ask your family to take a look', ask: 'Want your family to take a look too?', send: 'Send to family',
+};
+const ZH = {
+  LV: { danger: '🔴 紅燈：' + V.danger, caution: '🟡 黃燈：' + V.caution, ok: '⚪ ' + V.ok }, LK,
+  why: '要注意的地方', next: '現在可以這樣做', more: '點網址看更多', q: x => `「${x}」：`,
+  basic: '（AI 現在無法使用，這是關鍵字初步檢查，可能漏看。）',
+  share: a => `我收到一則保健食品訊息，照妖鏡說：${V[a.level]}。可以幫我看看嗎？`, alt: '傳給家人一起看', ask: '要不要請家人一起看？', send: '傳給家人',
+};
+const words = a => a.lang && a.lang !== 'zh' ? EN : ZH;
 
 const list = items => ({ type: 'array', items });
 const str = { type: 'string' };
@@ -19,20 +33,57 @@ const SCHEMA = obj({
   reasons: list(obj({ quote: str, why: str })),
   steps: list(str),
   links: list({ type: 'string', enum: Object.keys(LK) }),
+  lang: { type: 'string', enum: ['zh', 'en', 'other'] },
 });
 // 用哪一家 AI：有 Claude 金鑰就用 Claude，沒有才用 Google。兩個都沒有時只做關鍵字檢查
 const ai = env => env.ANTHROPIC_API_KEY ? 'claude' : env.GEMINI_API_KEY ? 'gemini' : '';
 // 隱私說明要和實際使用的服務一致。Google 免費版會用內容改進產品，也可能有人工查看
 const WHERE = {
-  claude: '會交給 AI（Claude）判讀，AI 公司最多保留 30 天。',
-  gemini: '會交給 Google 的免費 AI 判讀。Google 可能用這些內容改進產品，也可能有人工查看。',
-  '': '目前只在程式裡比對關鍵字，不會交給 AI。',
+  claude: ['內容會交給 AI（Claude）判斷，AI 公司最多保留 30 天。', 'An AI (Claude) checks what you send. Its provider may keep it for up to 30 days.'],
+  gemini: ['內容會交給 Google 的 AI 判斷，可能被用來改進服務，也可能有人查看。', "Google's AI checks what you send. It may be used to improve their services and may be seen by reviewers."],
+  '': ['目前只比對關鍵字，內容不會交給 AI。', 'For now your message is only checked against keywords. It is not sent to an AI.'],
 };
-const NOTE = '這是學生專題，不能取代醫師或藥師。';
-const hello = env => `您好！收到保健食品的廣告或訊息，轉傳給我，或傳截圖過來，我幫您看看哪裡要小心。\n\n請先遮住姓名、電話、身分證、帳號和病歷。您傳的內容${WHERE[ai(env)]}${NOTE}`;
-const join = env => `大家好，我會幫忙看保健食品的廣告。\n\n・看到疑似誇大的保健食品廣告或詐騙訊息，我會跳出來提醒。\n・平常聊天，我不會插話。\n・想問我，請在訊息裡打「小幫手」，例如：小幫手，紅麴有沒有用？\n・圖片請點我的頭像，單獨傳給我看。\n\n群組的訊息會先經過程式比對關鍵字。${ai(env) ? '只有像廣告、或有人叫我的那一則，' : ''}${WHERE[ai(env)]}我們自己不保存聊天內容，也請不要在叫我的訊息裡寫個人資料。\n\n不想要我在這裡，把我移出群組就可以。${NOTE}`;
-const CALL = /小幫手|照妖鏡/; // 官方帳號叫「保健食品照妖鏡」，兩個叫法都可以
-const CALLED = '我在。請在「小幫手」後面打您想問的事，或把廣告文字貼在後面。圖片請點我的頭像，單獨傳給我看。';
+const hello = env => `您好，我是「保健食品照妖鏡」🔍
+
+看到保健食品廣告，先別急著買！
+把文字或截圖傳給我，我幫您看看有沒有誇大或詐騙的跡象。
+
+🔴 紅燈：先不要買
+🟡 黃燈：先查清楚
+⚪ 沒有明顯警訊，但不代表有效
+
+請先遮住姓名、電話和帳號。${WHERE[ai(env)][0]}
+
+我不能代替醫師或藥師。
+懷疑被騙，請撥 165。
+
+——————————
+
+Hi, I'm your Supplement Ad Checker 🔍
+
+Seen a supplement ad? Don't buy it yet!
+Send me the text or a screenshot, and I'll look for signs of exaggeration or fraud.
+
+🔴 Red: Don't buy it for now
+🟡 Yellow: Check before you decide
+⚪ No clear warning signs, but that doesn't mean it works
+
+Please hide names, phone numbers and account details first. ${WHERE[ai(env)][1]}
+
+I can't replace your doctor or pharmacist.
+Think you've been scammed? Call 165 (Taiwan's anti-fraud hotline).`;
+const join = env => `大家好，我是「保健食品照妖鏡」。
+
+・看到疑似誇大的保健食品廣告或詐騙訊息，我會跳出來提醒。
+・平常聊天，我不會插話。
+・想問我，請在訊息裡打「照妖鏡」，例如：照妖鏡，紅麴有沒有用？
+・圖片請點我的頭像，單獨傳給我看。
+
+群組的訊息會先經過程式比對關鍵字。${ai(env) ? '只有像廣告、或有人叫我的那一則，' : ''}${WHERE[ai(env)][0]}我們自己不保存聊天內容，也請不要在叫我的訊息裡寫個人資料。
+
+不想要我在這裡，把我移出群組就可以。這是學生專題，不能取代醫師或藥師。`;
+const CALL = /小幫手|照妖鏡/; // 兩個叫法都可以
+const CALLED = '我在。請在「照妖鏡」後面打您想問的事，或把廣告文字貼在後面。圖片請點我的頭像，單獨傳給我看。';
 
 // 群組訊息先在這裡過濾。像廣告或詐騙的才交給 AI，家人平常聊天不會送出去
 const PRODUCT = /保健|健康食品|營養(品|補充)|膠囊|益生菌|乳酸菌|葉黃素|魚油|紅麴|納豆|葡萄糖胺|軟骨素|鈣片|B\s*群|維他命|維生素|薑黃|Q\s*10|輔酵素|膠原|苦瓜胜肽|酵素|靈芝|人參|牛樟芝|褐藻|蜂膠|瑪卡|青汁|神藥|藥布|貼布/i;
@@ -112,10 +163,10 @@ async function handle(e, env) {
   let out, extra = [];
   if (e.type === 'follow') out = hello(env);
   else if (e.type !== 'message') return;
-  else if (m.type !== 'text' && m.type !== 'image') out = '我目前只看得懂文字和圖片。請把訊息文字複製給我，或傳截圖。';
+  else if (m.type !== 'text' && m.type !== 'image') out = '我目前只看得懂文字和圖片。請把訊息文字複製給我，或傳截圖。\n\nI can only read text and pictures. Please paste the text or send a screenshot.';
   else {
     await line(env, 'chat/loading/start', { chatId: e.source.userId, loadingSeconds: 30 }).catch(() => {});
-    const a = await judge(m, env);
+    const a = await judge({ ...m, userId: e.source.userId }, env);
     out = format(a, env.SITE);
     extra = [...voice(a, env.SITE), ...family(a, env.SITE)];
   }
@@ -127,7 +178,7 @@ async function reply(e, env, messages) {
   if (!r.ok) console.error('LINE reply failed', r.status, await r.text());
 }
 
-// 群組模式：有人叫「小幫手」才回答；沒人叫時，只在紅燈或黃燈時提醒，其他一律安靜
+// 群組模式：有人叫「照妖鏡」才回答；沒人叫時，只在紅燈或黃燈時提醒，其他一律安靜
 async function group(e, env) {
   if (e.type === 'join') return reply(e, env, [{ type: 'text', text: join(env) }]);
   const m = e.message;
@@ -148,6 +199,7 @@ async function group(e, env) {
 
 // 台語錄音：紅黃燈先念提醒；只是提問時，念相關那一類的說明
 function voice(a, site) {
+  if (words(a) === EN) return []; // 語音只有台語
   const id = TAI[a.level] ? a.level : (a.links ?? []).find(k => TAI[k]);
   return id ? [{ type: 'audio', originalContentUrl: new URL(`audio/${id}.mp3`, site).href, duration: TAI[id] }] : [];
 }
@@ -155,8 +207,8 @@ function voice(a, site) {
 // 有疑慮時，一鍵傳給家人（由長輩自己按下才會送出）
 function family(a, site) {
   if (a.level !== 'danger' && a.level !== 'caution') return [];
-  const uri = 'https://line.me/R/share?text=' + encodeURIComponent(`我收到一則保健食品訊息，小幫手說：${V[a.level]}。可以幫我看看嗎？\n${link(site, 'claims')}`);
-  return [{ type: 'template', altText: '傳給家人一起看', template: { type: 'buttons', text: '要不要請家人一起看？', actions: [{ type: 'uri', label: '傳給家人', uri }] } }];
+  const w = words(a), uri = 'https://line.me/R/share?text=' + encodeURIComponent(`${w.share(a)}\n${link(site, 'claims')}`);
+  return [{ type: 'template', altText: w.alt, template: { type: 'buttons', text: w.ask, actions: [{ type: 'uri', label: w.send, uri }] } }];
 }
 
 const image = (id, env) => fetch(`https://api-data.line.me/v2/bot/message/${id}/content`, { headers: { authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}` } });
@@ -216,11 +268,13 @@ async function judge(m, env, mode) {
       const r = await image(m.id, env);
       if (!r.ok) throw new Error('image ' + r.status);
       content.push(await picture(r));
+      const lang = !mode && m.userId && (await ask(env, 'profile/' + m.userId))?.language; // 只傳圖時看不出對方用什麼語言，改看 LINE 的語言設定
+      if (/^[a-z]{2,3}(-\w+)*$/i.test(lang || '') && !/^zh/i.test(lang)) content.push({ type: 'text', text: `使用者的手機語言是 ${lang}，請用這個語言回答。` });
     }
     if (mode === 'called' && m.quotedMessageId) { // 引用圖片時試著讀圖；引用文字時 LINE 不提供內容
       const r = await image(m.quotedMessageId, env).catch(() => null);
       if (r?.ok && /^image\//.test(r.headers.get('content-type') ?? '')) content.push(await picture(r));
-      else content.push({ type: 'text', text: '使用者引用了一則你看不到的訊息。如果沒有那則內容就無法回答，用 chat，請對方把文字貼在「小幫手」後面，或把圖片單獨傳給你。' });
+      else content.push({ type: 'text', text: '使用者引用了一則你看不到的訊息。如果沒有那則內容就無法回答，用 chat，請對方把文字貼在「照妖鏡」後面，或把圖片單獨傳給你。' });
     }
     if (mode === 'watch') content.push({ type: 'text', text: '這是家人群組裡的一則訊息，沒有人在問你。只有它本身是廣告、推銷或詐騙訊息，才用 danger 或 caution。家人聊天、關心、提醒吃藥、討論買東西，一律用 chat。' });
     content.push({ type: 'text', text: `<訊息>\n${text || (content.some(c => c.type === 'image') ? '（只有圖片，請判讀圖片內容）' : '（沒有文字）')}\n</訊息>` });
@@ -230,6 +284,7 @@ async function judge(m, env, mode) {
   } catch (x) {
     console.error('AI failed', x?.status ?? '', x instanceof SyntaxError ? 'bad JSON' : x?.message); // 不記錄長輩傳來的內容
     if (!raw) return { level: 'chat', text: '現在讀不到這張圖片。請過幾分鐘再傳，或把圖片裡的文字打給我。', links: ['claims'] };
+    if (!/[\u4e00-\u9fff]/.test(raw)) return { lang: 'en', level: 'chat', text: "The AI is unavailable right now, so I can't check this message yet. Please try again in a few minutes. Before you pay anyone, call 165. For questions about medicine, ask a doctor or pharmacist.", links: ['help'] };
     const b = basic(raw);
     return b.level === 'ok'
       ? { level: 'chat', text: 'AI 現在無法使用，我還不能判斷這則訊息。請過幾分鐘再傳一次。付款前先撥 165，用藥問題請問醫師或藥師。', links: ['claims', 'help'] }
@@ -240,11 +295,11 @@ async function judge(m, env, mode) {
 // short：群組裡只留重點，不洗版
 function format(a, site, short) {
   const [nr, ns, nl] = short ? [2, 1, 1] : [4, 3, 3];
-  const p = [LV[a.level], a.text];
-  if (a.reasons?.length) p.push('要注意的地方\n' + a.reasons.slice(0, nr).map(x => `・${x.quote ? `「${x.quote}」：` : ''}${x.why}`).join('\n'));
-  if (a.steps?.length) p.push('現在可以這樣做\n' + a.steps.slice(0, ns).map(x => '・' + x).join('\n'));
+  const w = words(a), p = [w.LV[a.level], a.text];
+  if (a.reasons?.length) p.push(w.why + '\n' + a.reasons.slice(0, nr).map(x => `・${x.quote ? w.q(x.quote) : ''}${x.why}`).join('\n'));
+  if (a.steps?.length) p.push(w.next + '\n' + a.steps.slice(0, ns).map(x => '・' + x).join('\n'));
   const links = [...new Set(a.links ?? [])].filter(k => Object.hasOwn(LK, k)).slice(0, nl);
-  if (links.length) p.push('點網址看更多\n' + links.map(k => `${LK[k]}\n${link(site, k)}`).join('\n\n'));
-  if (a.basic) p.push('（AI 現在無法使用，這是關鍵字初步檢查，可能漏看。）');
+  if (links.length) p.push(w.more + '\n' + links.map(k => `${w.LK[k]}\n${link(site, k)}`).join('\n\n'));
+  if (a.basic) p.push(w.basic);
   return p.filter(Boolean).join('\n\n');
 }
