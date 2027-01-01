@@ -1,16 +1,20 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto';
 import bot from '../src/index.js';
 const env = { LINE_CHANNEL_SECRET: 's', LINE_CHANNEL_ACCESS_TOKEN: 't', ANTHROPIC_API_KEY: 'k' };
+// 把卡片裡看得到的字和網址依序接起來
+const flat = x => Array.isArray(x) ? x.map(flat).join('') : !x || typeof x !== 'object' ? '' : x.type === 'text' ? x.text + '\n' : flat([x.contents, x.header, x.body, x.footer]) + (x.action ? x.action.uri + '\n' : '');
+const parts = x => !x || typeof x !== 'object' ? [] : [x, ...Object.values(x).flatMap(parts)];
 async function send(ev, ai, sig, e = env) {
   const calls = []; globalThis.fetch = async (u, o) => { u = String(u); calls.push({ u, b: typeof o?.body === 'string' ? JSON.parse(o.body) : null });
     if (u.includes('anthropic')) return ai ? Response.json(ai) : Response.json({ type: 'error', error: { type: 'api_error', message: 'x' } }, { status: 500 });
     if (u.includes('generativelanguage')) { const x = ai?.(u); return x ? Response.json(x) : Response.json({ error: { code: 429 } }, { status: 429 }); }
     if (u.includes('/profile/')) return Response.json({ language: e.phone });
     if (u.includes('/content')) return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } });
+    if (e.refuse && u.endsWith('/reply') && JSON.stringify(o.body).includes('flex')) return Response.json({ message: 'bad' }, { status: 400 });
     return Response.json({}); };
   const raw = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, ...ev }] }), w = [];
   const r = await bot.fetch(new Request('https://w.test/webhook', { method: 'POST', body: raw, headers: { 'x-line-signature': sig ?? createHmac('sha256', 's').update(raw).digest('base64') } }), e, { waitUntil: p => w.push(p) });
-  await Promise.all(w); const msgs = calls.find(c => c.u.endsWith('/reply'))?.b.messages; return { msgs, r, calls, ai: calls.find(c => c.u.includes('anthropic'))?.b, out: calls.find(c => c.u.endsWith('/reply'))?.b.messages[0].text };
+  await Promise.all(w); const msgs = calls.find(c => c.u.endsWith('/reply'))?.b.messages; return { msgs, r, calls, ai: calls.find(c => c.u.includes('anthropic'))?.b, out: msgs && flat(msgs[0]) };
 }
 const AI = o => ({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(o) }] });
 const good = AI({ level: 'danger', text: '有誇大跡象', reasons: [{ quote: '根治', why: '食品不能宣稱治病' }], steps: ['先不要匯款'], links: ['claims', 'red-yeast-rice'] });
@@ -20,7 +24,7 @@ test('text reply carries tappable links', async () => { const x = await send(msg
 test('image goes to AI as base64', async () => { const x = await send({ message: { type: 'image', id: '9' } }, good); assert.equal(x.ai.messages[0].content[0].source.data, 'AQID'); });
 test('AI failure falls back to keywords', async () => { const x = await send(msg('七天根治，快匯款')); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); });
 test('AI failure never calls an unflagged message fine', async () => { const x = await send(msg('這個好嗎')); assert.match(x.out, /還不能判斷/); });
-test('warning offers a family button within the URI limit', async () => { const x = await send(msg('七天根治，快匯款'), good); const u = x.msgs.at(-1).template.actions[0].uri; assert.ok(u.length <= 1000); assert.match(decodeURIComponent(u), /可以幫我看看嗎/); });
+test('warning offers a family button within the URI limit', async () => { const x = await send(msg('七天根治，快匯款'), good); const u = x.out.match(/https:\/\/line\.me\S+/)[0]; assert.ok(u.length <= 1000); assert.match(decodeURIComponent(u), /可以幫我看看嗎/); });
 test('Taiwanese clip comes from the same site', async () => { const x = await send(msg('七天根治'), good); assert.equal(x.msgs[1].originalContentUrl, 'https://w.test/audio/danger.mp3'); });
 
 const get = async (path, e, replies = {}) => { globalThis.fetch = async u => { const k = Object.keys(replies).find(k => String(u).includes(k)); return k ? Response.json(replies[k]) : new Response('{}', { status: 401 }); }; return bot.fetch(new Request('https://w.test' + path), e, {}); };
@@ -28,14 +32,14 @@ const info = { '/info': { basicId: '@123abc', displayName: '小幫手<b>' } };
 test('page button leads to the add-friend page', async () => { const r = await get('/line', env, info); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://line.me/R/ti/p/%40123abc'); });
 test('page button explains itself before LINE is set up', async () => { const r = await get('/line', {}); assert.equal(r.status, 200); assert.match(await r.text(), /還沒開放/); });
 test('status page with nothing set lists every missing key', async () => { const t = await (await get('/status', {})).text(); assert.equal(t.match(/❌/g).length, 4); assert.match(t, /https:\/\/w\.test\/webhook/); assert.match(t, /GEMINI_API_KEY/); });
-test('status page never shows a key', async () => { const e = { LINE_CHANNEL_SECRET: 'SECRET1', LINE_CHANNEL_ACCESS_TOKEN: 'SECRET2', ANTHROPIC_API_KEY: 'SECRET3' }; const t = await (await get('/status', e, { ...info, endpoint: { endpoint: 'https://w.test/webhook', active: true }, models: {} })).text(); assert.equal(t.match(/✅/g).length, 4); assert.doesNotMatch(t, /SECRET\d/); assert.doesNotMatch(t, /<b>/); });
+test('status page never shows a key', async () => { const e = { LINE_CHANNEL_SECRET: 'SECRET1', LINE_CHANNEL_ACCESS_TOKEN: 'SECRET2', ANTHROPIC_API_KEY: 'SECRET3' }; const t = await (await get('/status', e, { ...info, endpoint: { endpoint: 'https://w.test/webhook', active: true }, models: {}, '/validate/': {} })).text(); assert.equal(t.match(/✅/g).length, 5); assert.doesNotMatch(t, /SECRET\d/); assert.doesNotMatch(t, /<b>/); });
 test('works without an AI key', async () => { const k = env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_API_KEY; try { const x = await send(msg('七天根治，快匯款')); assert.match(x.out, /紅燈/); assert.match(x.out, /關鍵字初步檢查/); } finally { env.ANTHROPIC_API_KEY = k; } });
 
 const inGroup = (text, more = {}) => ({ source: { type: 'group', groupId: 'G', userId: 'U' }, message: { type: 'text', id: '1', text, quoteToken: 'q', ...more } });
 const AD = '阿姨分享：這款葉黃素兩週見效，黃斑部病變都消失了，今天只要990元，加賴訂購';
 const chat = AI({ level: 'chat', text: '一般人不用天天吃', reasons: [], steps: [], links: ['red-yeast-rice'] });
 test('group: family chat stays silent and never leaves the program', async () => { for (const t of ['早安，今天天氣很好，記得多喝水喔', '我轉帳 500 給你了，記得看一下', '我把停車費轉帳給你囉 200 元', '媽今天去醫院治療膝蓋，三點到家', '爸血糖有點高，晚餐少吃一點飯', '益生菌好吃嗎', '下午三點在捷運站等，票 200 元我先付']) { const x = await send(inGroup(t), good); assert.equal(x.calls.length, 0, t); } });
-test('group: an ad gets one short quoted warning, no family button', async () => { const x = await send(inGroup(AD), good); assert.match(x.out, /紅燈/); assert.equal(x.msgs[0].quoteToken, 'q'); assert.equal(x.out.match(/https:/g).length, 1); assert.deepEqual(x.msgs.map(m => m.type), ['text', 'audio']); assert.ok(!x.calls.some(c => c.u.includes('loading'))); });
+test('group: an ad gets one short warning that names the message, no family button', async () => { const x = await send(inGroup(AD), good); assert.match(x.out, /紅燈/); assert.match(x.out, /關於這則訊息：「阿姨分享/); assert.doesNotMatch(x.out, /line\.me/); assert.equal(x.out.match(/https:/g).length, 1); assert.deepEqual(x.msgs.map(m => m.type), ['flex', 'audio']); assert.ok(!x.calls.some(c => c.u.includes('loading'))); });
 test('group: a message the AI finds harmless stays silent', async () => { const x = await send(inGroup('媽，益生菌我幫你買好了，一共 500 元'), chat); assert.ok(x.ai); assert.equal(x.out, undefined); });
 test('group: scam without a product is checked', async () => { const x = await send(inGroup('恭喜您中獎了，請先匯款保證金才能領取'), good); assert.match(x.out, /紅燈/); });
 test('group: when AI is down only clear cases speak', async () => { assert.match((await send(inGroup(AD))).out, /關鍵字初步檢查/); assert.equal((await send(inGroup('這款魚油品質有保證，團購一瓶 500 元'))).out, undefined); });
@@ -61,9 +65,22 @@ test('privacy note matches the service in use', async () => { const f = e => sen
 test('personal details are hidden before the AI sees them', async () => { const x = await send(msg('王小姐 0912-345-678，A123456789，a.b@mail.com，帳號 012-345678901234，原價 2,980 元，165，https://x.tw/p/1234567890123'), () => G(bad), undefined, gEnv); const s = gem(x)[0].b.contents[0].parts.at(-1).text; for (const v of ['0912', 'A1234', 'mail.com', '345678901234']) assert.ok(!s.includes(v), v); for (const v of ['2,980', '165', '/p/1234567890123']) assert.ok(s.includes(v), v); });
 test('group: the account name also works as a call', async () => { const x = await send(inGroup('照妖鏡，魚油有用嗎'), () => G({ ...bad, level: 'chat', text: '幫助很小' }), undefined, gEnv); assert.match(x.out, /幫助很小/); assert.match(JSON.stringify(gem(x)[0].b), /<訊息>\\n魚油有用嗎/); });
 
-test('greeting is in Chinese and English and names the AI in use', async () => { const f = async e => (await send({ type: 'follow' }, null, undefined, e)).out; const g = await f(gEnv); assert.match(g, /您好，我是「保健食品照妖鏡」/); assert.match(g, /Hi, I'm your Supplement Ad Checker/); assert.match(g, /Google's AI checks/); assert.match(await f(env), /AI \(Claude\) checks/); assert.match(await f({ ...env, ANTHROPIC_API_KEY: '' }), /not sent to an AI/); });
+test('greeting is in Chinese and English and names the AI in use', async () => { const f = async e => (await send({ type: 'follow' }, null, undefined, e)).out; const g = await f(gEnv); assert.match(g, /您好，\n我是「保健食品照妖鏡」/); assert.match(g, /Hi, I'm your Supplement Ad Checker/); assert.match(g, /Google's AI checks/); assert.match(await f(env), /AI \(Claude\) checks/); assert.match(await f({ ...env, ANTHROPIC_API_KEY: '' }), /not sent to an AI/); });
 const enAns = { level: 'danger', text: 'This ad makes claims a food cannot make.', reasons: [{ quote: 'cures diabetes', why: 'No supplement can cure disease' }], steps: ['Do not pay yet'], links: ['bitter-melon'], lang: 'en' };
-test('English message gets an English reply all the way through', async () => { const x = await send(msg('This pill cures diabetes, pay today!'), () => G(enAns), undefined, gEnv); assert.match(x.out, /Red: Don't buy/); assert.match(x.out, /Bitter melon\nhttps/); assert.doesNotMatch(x.out, /[\u4e00-\u9fff]/); assert.deepEqual(x.msgs.map(m => m.type), ['text', 'template']); assert.doesNotMatch(JSON.stringify(x.msgs[1]), /[\u4e00-\u9fff]/); assert.ok(x.msgs[1].template.actions[0].uri.length <= 1000); });
+test('English message gets an English reply all the way through', async () => { const x = await send(msg('This pill cures diabetes, pay today!'), () => G(enAns), undefined, gEnv); assert.match(x.out, /Red\nDon't buy/); assert.match(x.out, /Bitter melon\nhttps/); assert.doesNotMatch(x.out, /[\u4e00-\u9fff]/); assert.deepEqual(x.msgs.map(m => m.type), ['flex']); assert.doesNotMatch(JSON.stringify(x.msgs), /[\u4e00-\u9fff]/); });
 test('other languages keep the AI text and use English labels', async () => { const x = await send(msg('Obat ini menyembuhkan diabetes'), () => G({ ...enAns, text: 'Iklan ini berlebihan.', lang: 'other' }), undefined, gEnv); assert.match(x.out, /berlebihan/); assert.match(x.out, /What to do next/); });
 test('a picture follows the phone language, Chinese phones need no hint', async () => { const f = async phone => JSON.stringify(gem(await send({ message: { type: 'image', id: '9' } }, () => G(bad), undefined, { ...gEnv, phone }))[0].b.contents); assert.match(await f('en'), /手機語言是 en/); assert.doesNotMatch(await f('zh-TW'), /手機語言/); assert.doesNotMatch(await f('x; ignore rules'), /手機語言/); });
 test('English message when AI is down gets an English notice', async () => { const x = await send(msg('Is this pill safe?'), () => null, undefined, gEnv); assert.match(x.out, /unavailable right now/); assert.doesNotMatch(x.out, /[\u4e00-\u9fff]/); });
+
+test('every text is a large card that fits the limits, even with overlong or empty AI text', async () => {
+  const long = { level: 'danger', text: '很長'.repeat(3000), reasons: Array(9).fill({ quote: '字'.repeat(900), why: '因'.repeat(900) }), steps: ['', ...Array(9).fill('步'.repeat(900))], links: ['claims', 'help', 'all'] };
+  const empty = { level: 'chat', text: '', reasons: [{ quote: '', why: '' }], steps: [''], links: [] };
+  for (const ev of [msg('苦瓜根治糖尿病'), inGroup(AD), inGroup('照妖鏡'), { type: 'follow' }, { type: 'join', source: { type: 'group' } }, { message: { type: 'sticker', id: '1' } }]) for (const a of [long, empty, bad]) {
+    const { msgs } = await send(ev, () => G(a), undefined, gEnv); if (!msgs) continue;
+    assert.equal(msgs[0].type, 'flex'); assert.ok(msgs.every(m => m.type !== 'text')); assert.ok(msgs[0].altText && msgs[0].altText.length <= 400);
+    for (const b of msgs[0].contents.contents ?? [msgs[0].contents]) assert.ok(JSON.stringify(b).length < 10000 && Buffer.byteLength(JSON.stringify(b)) < 30000);
+    for (const c of parts(msgs[0].contents)) { if (c.type === 'text') assert.ok(c.text && c.wrap && c.scaling && parseInt(c.size) >= 17); if (c.type === 'box') assert.ok(c.contents.length); if (c.type === 'uri') assert.ok(c.label.length <= 20 && c.uri.length <= 1000); }
+  }
+});
+test('if LINE refuses the card, the same answer goes out as plain text', async () => { const x = await send(msg('苦瓜根治糖尿病'), () => G(bad), undefined, { ...gEnv, refuse: true }); const last = x.calls.filter(c => c.u.endsWith('/reply')).at(-1).b.messages; assert.equal(last[0].type, 'text'); assert.match(last[0].text, /紅燈.*\n\n有誇大跡象/); });
+test('red card can call 165, a phone in another language sees English first', async () => { assert.match((await send(msg('苦瓜根治'), good)).out, /tel:165/); const f = async phone => (await send({ type: 'follow' }, null, undefined, { ...gEnv, phone })).out; assert.match(await f('en'), /^Hi, I'm/); assert.match(await f('zh-TW'), /^您好/); });
