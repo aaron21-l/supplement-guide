@@ -113,6 +113,6 @@ const SYS=`你是「保健食品照妖鏡」，對象主要是台灣的長輩。
 事實：台灣食品不得宣稱預防、改善、減輕、治療疾病或症狀（認定準則第5條）。有健康食品許可證（小綠人標章）的產品，只能宣稱核准的保健功效，也不是藥。165 反詐騙，1919 食安專線。
 保健食品資料：
 ${C.map(c=>`${c.id}｜${c.n}｜${c.one}｜${c.ev}｜要小心：${c.care.join('；')}`).join('\n')}
-只輸出 JSON：{"level":"danger|caution|ok|chat","text":"結論或回答，最多60字","reasons":[{"quote":"訊息原句，簡短","why":"為什麼要小心，最多30字"}],"steps":["下一步，最多20字"],"links":["頁面代號"],"lang":"zh|en|other"}。lang 是你回答用的語言。字數以中文計，其他語言寫成差不多的長度。reasons 最多3項，steps 最多3項；chat 時兩者都給空陣列。links 從下列代號選最相關的 1 到 3 個，不可自創：${Object.entries(LK).map(([k,v])=>k+'＝'+v).join('、')}。`;
+只輸出 JSON：{"level":"danger|caution|ok|chat","text":"結論，最多30字；chat 是回答，最多60字","reasons":[{"quote":"訊息原句，最多12字","why":"為什麼要小心，最多14字"}],"steps":["下一步，最多12字"],"links":["頁面代號"],"lang":"zh|en|other"}。lang 是你回答用的語言。字數以中文計，其他語言寫成差不多的長度。畫面很小，只寫最重要的：reasons 最多2項，steps 最多2項；chat 時兩者都給空陣列。links 從下列代號選最相關的 1 到 3 個，最重要的放第一個，不可自創：${Object.entries(LK).map(([k,v])=>k+'＝'+v).join('、')}。`;
 globalThis.DATA={C,V,SAY,TALK,LK,basic,about,SYS,NC};
 }

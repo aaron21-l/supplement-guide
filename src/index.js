@@ -15,17 +15,17 @@ const EN = {
   LK: { all: '12 common supplements', claims: 'Warning signs in ads', label: 'The official health food mark', help: 'Helplines', 'fish-oil': 'Fish oil', lutein: 'Lutein', probiotic: 'Probiotics', 'red-yeast-rice': 'Red yeast rice', glucosamine: 'Glucosamine', calcium: 'Calcium', 'b-complex': 'B vitamins', curcumin: 'Curcumin', coq10: 'CoQ10', collagen: 'Collagen', 'bitter-melon': 'Bitter melon', enzymes: 'Enzymes' },
   why: 'What to watch for', next: 'What to do next', more: 'Read more (in Chinese)', q: x => `"${x}": `,
   basic: '(AI is unavailable right now. This is only a keyword check and may miss things.)',
-  share: a => `I got a message about a supplement. The ad checker says: ${EN.LV[a.level].slice(3)}. Could you take a look?`, send: 'Ask your family to take a look',
+  share: a => `I got a message about a supplement. The ad checker says: ${EN.LV[a.level].slice(3)}. Could you take a look?`, send: 'Ask family',
   card: { danger: ['Red', "Don't buy it or send money for now"], caution: ['Yellow', 'Check before you decide'], ok: ['No clear warning signs', "But that doesn't mean it works"], chat: ['Supplement Ad Checker'] },
-  tap: 'Tap to read more (in Chinese)', call: 'Call 165 (anti-fraud hotline)', about: x => `About this message: "${x}"`,
+  latin: true, tap: x => `${x} (in Chinese)`, call: 'Call 165', about: x => `About: "${x}"`,
 };
 const ZH = {
   LV: { danger: '🔴 紅燈：' + V.danger, caution: '🟡 黃燈：' + V.caution, ok: '⚪ ' + V.ok }, LK,
   why: '要注意的地方', next: '現在可以這樣做', more: '點網址看更多', q: x => `「${x}」：`,
   basic: '（AI 現在無法使用，這是關鍵字初步檢查，可能漏看。）',
-  share: a => `我收到一則保健食品訊息，照妖鏡說：${V[a.level]}。可以幫我看看嗎？`, send: '傳給家人一起看',
+  share: a => `我收到一則保健食品訊息，照妖鏡說：${V[a.level]}。可以幫我看看嗎？`, send: '傳給家人',
   card: { danger: ['紅燈', V.danger], caution: ['黃燈', V.caution], ok: ['沒有明顯警訊', '但不代表有效'], chat: ['保健食品照妖鏡'] },
-  tap: '點按鈕看更多', call: '打 165 反詐騙專線', about: x => `關於這則訊息：「${x}」`,
+  tap: x => '看更多：' + x.split('：')[0], call: '打 165', about: x => `關於：「${x}」`,
 };
 const words = a => a.lang && a.lang !== 'zh' ? EN : ZH;
 
@@ -48,45 +48,41 @@ const WHERE = {
   gemini: ['內容會交給 Google 的 AI 判斷，可能被用來改進服務，也可能有人查看。', "Google's AI checks what you send. It may be used to improve their services and may be seen by reviewers."],
   '': ['目前只比對關鍵字，內容不會交給 AI。', 'For now your message is only checked against keywords. It is not sent to an AI.'],
 };
-const hello = env => [`您好，我是「保健食品照妖鏡」🔍
+// 每張卡片要在一個手機畫面內看完，改文字時請跑 npm test 檢查高度
+const hello = env => [`🔍 保健食品照妖鏡
 
-看到保健食品廣告，先別急著買！
-把文字或截圖傳給我，我幫您看看有沒有誇大或詐騙的跡象。
+您好！看到保健食品廣告，先別急著買。傳文字或截圖給我，我幫您看有沒有誇大或詐騙。
 
 🔴 紅燈：先不要買
 🟡 黃燈：先查清楚
-⚪ 沒有明顯警訊，但不代表有效
+⚪ 沒警訊，也不代表有效
 
 請先遮住姓名、電話和帳號。${WHERE[ai(env)][0]}
 
-我不能代替醫師或藥師。
-懷疑被騙，請撥 165。`, `Hi, I'm your Supplement Ad Checker 🔍
+我不能代替醫師或藥師。懷疑被騙，請撥 165。`, `🔍 Supplement Ad Checker
 
-Seen a supplement ad? Don't buy it yet!
-Send me the text or a screenshot, and I'll look for signs of exaggeration or fraud.
+Hi! Seen a supplement ad? Don't buy it yet. Send me the text or a screenshot.
 
 🔴 Red: Don't buy it for now
-🟡 Yellow: Check before you decide
-⚪ No clear warning signs, but that doesn't mean it works
+🟡 Yellow: Check first
+⚪ No warning: may not work
 
-Please hide names, phone numbers and account details first. ${WHERE[ai(env)][1]}
+Hide names, phone and account numbers. ${WHERE[ai(env)][1]}
 
-I can't replace your doctor or pharmacist.
-Think you've been scammed? Call 165 (Taiwan's anti-fraud hotline).`];
-const HINT = ['往左滑看英文版\nSwipe left for English', 'Swipe left for Chinese\n往左滑看中文版'];
-const CANT = '我目前只看得懂文字和圖片。\n\n請把訊息文字複製給我，或傳截圖。\n\nI can only read text and pictures. Please paste the text or send a screenshot.';
-const join = env => `大家好，我是「保健食品照妖鏡」。
+I can't replace a doctor or pharmacist. Scammed? Call 165.`];
+const HINT = ['往左滑 Swipe left for English', '往右滑看中文'];
+const CANT = '🔍 保健食品照妖鏡\n\n我只看得懂文字和圖片。請把訊息文字複製給我，或傳截圖。\n\nI can only read text and pictures. Please paste the text or send a screenshot.';
+const join = env => `🔍 保健食品照妖鏡
 
-・看到疑似誇大的保健食品廣告或詐騙訊息，我會跳出來提醒。
-・平常聊天，我不會插話。
-・想問我，請在訊息裡打「照妖鏡」，例如：照妖鏡，紅麴有沒有用？
-・圖片請點我的頭像，單獨傳給我看。
+大家好！看到像誇大廣告或詐騙的訊息，我會提醒大家。平常聊天，我不插話。
 
-群組的訊息會先經過程式比對關鍵字。${ai(env) ? '只有像廣告、或有人叫我的那一則，' : ''}${WHERE[ai(env)][0]}我們自己不保存聊天內容，也請不要在叫我的訊息裡寫個人資料。
+想問我，請打「照妖鏡」加上問題。圖片請點我的頭像，單獨傳給我。
 
-不想要我在這裡，把我移出群組就可以。這是學生專題，不能取代醫師或藥師。`;
+群組訊息會先由程式比對關鍵字。${ai(env) ? '像廣告、或叫我的那一則，' : ''}${WHERE[ai(env)][0]}我們不保存聊天內容。叫我時，也請不要寫個人資料。
+
+不需要我時，把我移出群組就好。這是學生專題，不能代替醫師或藥師。`;
 const CALL = /小幫手|照妖鏡/; // 兩個叫法都可以
-const CALLED = '我在。\n\n請在「照妖鏡」後面打您想問的事，或把廣告文字貼在後面。圖片請點我的頭像，單獨傳給我看。';
+const CALLED = '🔍 保健食品照妖鏡\n\n我在。請在「照妖鏡」後面打您想問的事，或把廣告文字貼在後面。圖片請點我的頭像，單獨傳給我看。';
 
 // 群組訊息先在這裡過濾。像廣告或詐騙的才交給 AI，家人平常聊天不會送出去
 const PRODUCT = /保健|健康食品|營養(品|補充)|膠囊|益生菌|乳酸菌|葉黃素|魚油|紅麴|納豆|葡萄糖胺|軟骨素|鈣片|B\s*群|維他命|維生素|薑黃|Q\s*10|輔酵素|膠原|苦瓜胜肽|酵素|靈芝|人參|牛樟芝|褐藻|蜂膠|瑪卡|青汁|神藥|藥布|貼布/i;
@@ -168,10 +164,7 @@ async function handle(e, env) {
   if (e.source?.type === 'group' || e.source?.type === 'room') return group(e, env);
   if (e.source?.type !== 'user') return;
   const m = e.message;
-  if (e.type === 'follow') { // 兩種語言各一張卡片，手機不是中文的人先看到英文
-    const t = hello(env), lang = (await ask(env, 'profile/' + e.source.userId))?.language, en = lang && !/^zh/i.test(lang);
-    return reply(e, env, [en ? greeting([...t].reverse(), [...HINT].reverse()) : greeting(t, HINT)], t.join('\n\n——————————\n\n'));
-  }
+  if (e.type === 'follow') return reply(e, env, [greeting(hello(env), HINT)], hello(env).join('\n\n——————————\n\n'));
   if (e.type !== 'message') return;
   if (m.type !== 'text' && m.type !== 'image') return reply(e, env, [notice(CANT)], CANT);
   await line(env, 'chat/loading/start', { chatId: e.source.userId, loadingSeconds: 30 }).catch(() => {});
@@ -181,7 +174,7 @@ async function handle(e, env) {
 
 // 文字都放進大字卡片。萬一 LINE 不收這張卡片，改傳一般文字，至少要有回答
 const pages = a => [...new Set(a.links ?? [])].filter(k => Object.hasOwn(LK, k));
-const card = (a, site, more) => answer(a, words(a), { links: pages(a).map(k => ({ label: words(a).LK[k], uri: link(site, k) })), ...more });
+const card = (a, site, more) => answer(a, words(a), { links: pages(a).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
 async function reply(e, env, messages, plain) {
   const send = m => line(env, 'message/reply', { replyToken: e.replyToken, messages: m });
   let r = await send(messages);
