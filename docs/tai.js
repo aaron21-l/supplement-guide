@@ -1,0 +1,1 @@
+globalThis.TAI={"b-complex":22080,"bitter-melon":20400,"calcium":21024,"caution":6360,"claims":24696,"collagen":22368,"coq10":21408,"curcumin":23568,"danger":8400,"enzymes":21048,"fish-oil":22512,"glucosamine":23448,"help":21384,"lutein":23184,"ok":9240,"probiotic":25512,"red-yeast-rice":20592};

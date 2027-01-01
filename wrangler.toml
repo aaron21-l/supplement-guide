@@ -1,0 +1,15 @@
+# 這個名字要和 Cloudflare 上的專案名稱一樣，否則會部署失敗
+name = "supplement-guide"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 網頁放在 docs/，和機器人一起上線
+[assets]
+directory = "./docs"
+
+[observability]
+enabled = true
+
+# 金鑰不寫在這裡。請到 Cloudflare 的 Settings → Variables and Secrets 新增：
+# LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN、ANTHROPIC_API_KEY

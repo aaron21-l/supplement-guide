@@ -1,0 +1,13 @@
+{
+  "name": "supplement-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.js",
+    "voice": "node tools/voice.mjs"
+  },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}
