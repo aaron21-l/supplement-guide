@@ -4,6 +4,9 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# 合併前的預覽版。留空就好：預覽版不會拿到 LINE 和 Claude 的金鑰
+previews = {}
+
 # 網頁放在 docs/，和機器人一起上線
 [assets]
 directory = "./docs"
