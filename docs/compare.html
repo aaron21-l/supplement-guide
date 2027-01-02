@@ -22,6 +22,7 @@ p{margin:.5em 0;max-width:36em}a{color:var(--link);text-underline-offset:4px;ove
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:0}.facts div{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;text-align:center}.facts dt{font-size:calc(18px*var(--k));color:var(--soft)}.facts dd{margin:0;font-size:calc(28px*var(--k));font-weight:900;line-height:1.3}
 .ing{list-style:none;padding:0;margin:14px 0}.ing li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;margin:0}.ing b{flex:none;max-width:50%;text-align:right}
 .warn{list-style:none;padding:0;display:grid;gap:12px;margin:16px 0}.warn li{margin:0;padding:14px 16px;border-radius:12px;background:var(--panel);border-left:8px solid var(--bar)}.warn li.bad{background:var(--call);color:var(--callink);border-color:var(--num)}.warn li.bad a{color:inherit}
+.warn li.fine{background:#111;color:#fff;border-color:#fff;outline:2px solid #111}.warn li.fine a{color:#fff}
 .show{border:3px solid var(--ink);border-radius:16px;padding:20px;margin-top:16px;font-size:calc(23px*var(--k));line-height:1.6}.show p{margin:.3em 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--k))),1fr));gap:12px;margin-top:18px}.tiles .btn{min-height:72px;font-size:calc(22px*var(--k));padding:6px}.tiles [aria-current=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
 .meds{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.meds .btn{flex-direction:column;min-height:96px}.meds small{font-weight:400;font-size:calc(17px*var(--k))}
@@ -33,7 +34,7 @@ p{margin:.5em 0;max-width:36em}a{color:var(--link);text-underline-offset:4px;ove
 <section id="look" aria-label="調整畫面"></section>
 <main id="m"></main>
 <button type="button" id="say"></button>
-<script src="data.js"></script><script src="products.js"></script>
+<script src="data.js"></script><script src="products.js"></script><script src="ads.js"></script>
 <script>{
 const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,MEDS,LEVEL,SRC,num,cat,group,yuan,warn,talkGroup,talkProduct,talkMeds}=SHOP;
 const src=k=>k?`<a class="small" href="${SRC[k][1]}">來源：${SRC[k][0]}</a>`:'';
@@ -49,12 +50,15 @@ function groupPage(id){const c=cat(id),g=group(id),[name,unit,,tip,s]=KEY[id],m=
 <section class="band alt"><div class="in"><h2>一份有多少${name}？</h2><div class="bars">${g.map(p=>`<div><a href="#${p.id}">${p.name}</a>${p.key==null?'<p>沒有寫</p>':line(top(p.key)/m*100,`${num(p.key)} ${unit}`)}</div>`).join('')}</div><p><b>${tip}</b></p>${src(s)}</div></section>
 <section class="band"><div class="in"><h2>三款分別是什麼？</h2><div class="cards">${g.map(p=>{const bad=warn(p).find(w=>w.bad);return `<div class="card"><h3>${p.name}</h3><ul><li>一次吃 ${p.each}</li><li>整瓶 ${num(p.price)} 元，可以吃 ${p.servings} 天</li><li>${p.mark?'有健康食品字號':'沒有列出健康食品字號，是一般食品'}</li>${bad?`<li><b>超過台灣的每日上限</b></li>`:''}${p.allergy?`<li>過敏要注意：${p.allergy}</li>`:''}</ul><a class="btn act" href="#${p.id}">看這一款</a></div>`}).join('')}</div><div class="row">${DRUG}${BUY}</div></div></section>${other(id)}${credit(NC+'categories/'+id,'2026 年 12 月底的價格')}`}
 
+// 產品的廣告如果被政府罰過，在注意事項最上面放黑色的提醒
+async function fined(id){const p=P[id];try{const r=await fetch('/ads',{method:'POST',body:p.name});if(!r.ok)return;const x=(await r.json()).same[0];if(!x||location.hash.slice(1)!==id)return;
+ const t=`這個產品有廣告被政府罰過。最近一次是${ADS.when(x.date)}。罰的是廣告，不代表產品有毒。`;$('w').insertAdjacentHTML('afterbegin',`<li class="fine"><b>☠️ ${t}</b><br><a href="index.html#ads=${encodeURIComponent(p.name)}">看處罰紀錄</a></li>`);words=`要注意。${t}${words}`}catch{}}
 function productPage(id){const p=P[id],c=cat(p.c);
  return `<section class="band hero"><div class="in"><a class="back" href="#${p.c}">← 回「${c.n} 3 種比一比」</a><h1>${p.name}</h1><p>${p.brand}　${p.full}</p>
 <dl class="facts"><div><dt>一天大約</dt><dd>${yuan(p)} 元</dd></div><div><dt>整瓶</dt><dd>${num(p.price)} 元</dd></div><div><dt>一次吃</dt><dd>${p.each.replace(/（.*）/,'')}</dd></div></dl>
 <p>一天吃一份，整瓶可以吃 ${p.servings} 天。${p.us?'這是美國官網的參考價，多半只寄美國。在台灣買，價格會不一樣。':''}</p></div></section>
-<section class="band"><div class="in"><h2>買之前要注意</h2><ul class="warn">${warn(p).map(w=>`<li${w.bad?' class="bad"':''}>${w.t}${w.s?'<br>'+src(w.s):''}${w.med?`<br><a href="#${w.med}">看哪些藥要小心</a>`:''}</li>`).join('')}</ul>
-<h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
+<section class="band"><div class="in"><h2>買之前要注意</h2><ul class="warn" id="w">${warn(p).map(w=>`<li${w.bad?' class="bad"':''}>${w.t}${w.s?'<br>'+src(w.s):''}${w.med?`<br><a href="#${w.med}">看哪些藥要小心</a>`:''}</li>`).join('')}</ul>
+<p><a class="btn" href="index.html#ads=${encodeURIComponent(p.name)}">查這個產品的廣告有沒有被罰過</a></p><h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
 <section class="band alt"><div class="in"><h2>有沒有用？</h2><p><b>${c.one}</b></p><p>${p.mark?`來源網站列出的健康食品字號是「${p.mark}」。有字號，代表政府審查過它的那一項功效，但它還是不是藥。`:'來源網站沒有列出健康食品字號，所以把它當成一般食品。一般食品不能說有保健功效。'}</p><a class="btn" href="index.html#${p.c}">看${c.n}的說明</a></div></section>
 <section class="band"><div class="in"><h2>一份裡面有什麼？</h2><ul class="ing">${p.ing.map(([n,a])=>`<li><span>${n}</span><b>${a}</b></li>`).join('')}</ul>${p.other?`<p class="small">其他材料：${p.other}。</p>`:''}</div></section>
 <section class="band alt"><div class="in"><h2>和同類比，貴不貴？</h2>${bars(group(p.c),id)}</div></section>
@@ -76,7 +80,7 @@ if(!S)$('say').hidden=true;
 $('say').onclick=()=>on?hush():say();addEventListener('pagehide',hush);
 
 function go(){hush();const h=decodeURIComponent(location.hash.slice(1));let t;
- if(P[h]){$('m').innerHTML=productPage(h);words=talkProduct(h);t=P[h].name}
+ if(P[h]){$('m').innerHTML=productPage(h);words=talkProduct(h);t=P[h].name;fined(h)}
  else if(h==='drugs'||MEDS.some(m=>m.id===h)){$('m').innerHTML=medPage(h);words=talkMeds(h);t='有在吃藥？先看這裡'}
  else{const id=cat(h)?h:C[0].id;$('m').innerHTML=groupPage(id);words=talkGroup(id);t=cat(id).n+'：3 種比一比'}
  document.title=t+'｜保健食品白話站';$('r')?$('r').scrollIntoView():scrollTo(0,0)}

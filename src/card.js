@@ -3,6 +3,7 @@
 const INK = '#222222';
 const TONE = {
   danger: { bg: '#C62828', fg: '#FFFFFF' }, caution: { bg: '#FFD54F', fg: INK }, ok: { bg: '#E0E0E0', fg: INK }, chat: { bg: '#1F5C3A', fg: '#FFFFFF' },
+  record: { bg: '#111111', fg: '#FFFFFF' }, // 黑色骷髏頭：廣告被政府處罰過
 };
 const LIGHT = { '🔴': '#FDE7E5', '🟡': '#FFF3C4', '⚪': '#EFEFEF' };
 const LOOK = { red: ['#C62828', '#FFFFFF'], green: ['#1F5C3A', '#FFFFFF'], plain: ['#E6F0E9', '#1F5C3A'] };
@@ -47,8 +48,25 @@ export const notice = (t, buttons) => flex(t, prose(t, undefined, '', buttons));
 // 中文在第一張，英文在第二張。LINE 會把兩張拉成一樣高，所以兩張的長度要接近
 export const greeting = ([zh, en], [toEn, toZh]) => flex(zh + '\n\n' + en, { type: 'carousel', contents: [prose(zh, [18, 16], toEn), prose(en, [16, 15], toZh)] });
 
+// 查到政府的處罰紀錄。r 是紀錄，said 是 AI 對這則訊息的結論
+export function record(a, w, { url, share, about, heard }) {
+  const r = a.record, t = w.record, c = TONE.record.fg;
+  const note = heard ? w.heard(cut(heard, 36)) : about && w.about(cut(about, 11));
+  const build = (nn, na) => bubble('record', [...text(t.title, 60, 24, { weight: 'bold', color: c }), ...text(t.sub, 80, 18, { weight: 'bold', color: c })], [
+    ...text(note, 100, 15, { color: '#5A5A5A' }),
+    ...text(t.name(cut(r.name, nn)), 120, 18, { weight: 'bold', ...(note ? { margin: '4px' } : {}) }),
+    ...text(t.when(r), 120, 18, { margin: '8px' }),
+    ...text(t.fair, 140, 16, { color: '#5A5A5A', margin: '8px' }),
+    ...text(na && a.text, na, 18, { margin: '8px' }),
+    { ...button(t.more, url, 'plain'), margin: '12px' },
+    { type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [button(w.call, 'tel:165', 'red'), ...(share ? [button(w.send, share, 'green')] : [])] },
+  ]);
+  const long = w.latin ? 2 : 1, cards = [[30, 60 * long], [24, 36 * long], [20, 0]].map(x => build(...x));
+  return flex([t.title, t.sub, t.name(r.name), t.when(r)].join('\n'), cards.find(b => height(b) <= ROOM) ?? cards.at(-1));
+}
+
 // 判斷結果。w 是固定文字（中文或英文），about 是群組裡原本那則訊息，heard 是從錄音聽到的話
-export function answer(a, w, { links, share, shop, about, heard, short }) {
+export function answer(a, w, { links, share, shop, about, heard, short, near }) {
   const c = TONE[a.level].fg, [name, sub] = w.card[a.level], chat = a.level === 'chat';
   const long = w.latin ? 2.2 : 1; // 英文同樣的意思，字元數大約是中文的兩倍
   const note = heard ? w.heard(cut(heard, 36 * long)) : about && w.about(cut(about, 11));
@@ -60,6 +78,7 @@ export function answer(a, w, { links, share, shop, about, heard, short }) {
       ...(a.reasons ?? []).slice(0, nr).flatMap(x => [...text(x.quote && w.q(cut(x.quote, 14 * long)).replace(/[:：]\s*$/, ''), 80, 16, { weight: 'bold', color: '#8E1B1B', margin: '10px' }), ...text(x.why, 40 * long, 18, { margin: '0px' })]),
       ...(a.steps ?? []).filter(x => cut(x, 1)).slice(0, ns).flatMap((x, i) => [...(i ? [] : text(w.next, 60, 18, { weight: 'bold', color: '#1F5C3A', margin: '12px' })), ...text('・' + x, 30 * long, 18, { margin: '2px' })]),
       ...text(a.basic && w.basic, 100 * long, 15, { color: '#5A5A5A', margin: '10px' }),
+      ...text(near, 80 * long, 16, { color: '#5A5A5A', margin: '10px' }),
       ...links.slice(0, 1).map(l => ({ ...button(l.label, l.uri, 'plain'), margin: '12px' })),
       ...(a.level === 'danger' || share || shop ? [{ type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [
         ...(a.level === 'danger' ? [button(w.call, 'tel:165', 'red')] : []), ...(share ? [button(w.send, share, 'green')] : []), ...(shop ? [button(w.shop, shop, 'green')] : []),
