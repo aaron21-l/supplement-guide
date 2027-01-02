@@ -5,6 +5,7 @@
 | 位置 | 內容 |
 |---|---|
 | `docs/` | 網頁、資料和語音。改文字只改 `docs/data.js` |
+| `docs/compare.html`、`docs/products.js` | 產品比較頁、36 個產品頁、「有在吃藥」頁，和它們的資料 |
 | `src/index.js` | LINE 機器人 |
 | `src/menu.js`、`docs/menu.png` | LINE 聊天室下面的四格選單 |
 | `test/` | 機器人的自動測試 |
@@ -105,7 +106,7 @@ LINE 裡的文字都用大字卡片（Flex Message）呈現，版面在 `src/car
 - Cloudflare 免費方案每天 10 萬次請求，每次 10 毫秒運算時間。很大的圖片可能失敗，請改傳文字。
 - 用 Claude 金鑰時，機器人使用 Claude Opus 5.6，Anthropic 會保留資料 30 天。AI 拒答時會自動換另一個 Claude 模型。
 - 任何人加好友都會用到你的 AI 額度。建議不要打開自動加值。
-- 產品價格引用自 NutrientCompare，是抄錄當時的數字。正式公開前，請寫信到 hello@nutrientcompare.com 取得同意。
+- 產品的成分、過敏原、份數和價格抄自 NutrientCompare，是 2026 年 12 月 28 日的資料（華陀旨樂清是 11 月 24 日）。每個產品頁最下面都要保留原始網頁的連結，那是該網站要求的引用方式。該網站的評分沒有抄進來。正式公開前，請寫信到 hello@nutrientcompare.com 取得同意。
 - 台語語音由陽明交通大學台語語音合成網站（http://tts001.ivoice.tw:8804/ ）產生，不得大量用於商用，商業需求請洽長問科技。
 - 醫療內容還沒有請專業人員審過。
 

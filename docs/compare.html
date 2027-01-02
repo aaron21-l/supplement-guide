@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保健食品比一比｜保健食品白話站</title>
+<meta name="description" content="一天多少錢、裡面有什麼、誰要小心，用大字比給您看。">
+<meta property="og:title" content="保健食品比一比"><meta property="og:description" content="一天多少錢、裡面有什麼、誰要小心，用大字比給您看。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<script src="look.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-bottom:calc(90px*var(--k));background:var(--bg);color:var(--ink);font:400 calc(20px*var(--k))/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:900px;margin:auto}.hero{background:var(--hero);color:var(--heroink)}.hero a:not(.btn){color:inherit}.alt{background:var(--panel)}
+h1,h2,h3{font-weight:900;line-height:1.3;margin:0;text-wrap:balance}h1{font-size:calc(clamp(30px,5vw,44px)*var(--k))}h2{font-size:calc(clamp(26px,4vw,34px)*var(--k))}h3{font-size:calc(23px*var(--k))}
+p{margin:.5em 0;max-width:36em}a{color:var(--link);text-underline-offset:4px;overflow-wrap:anywhere}ul{padding-left:1.1em;margin:.5em 0}li{margin-bottom:8px}
+.small{font-size:calc(17px*var(--k));color:var(--soft)}.back{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+.btn,button{font:inherit;font-weight:700;min-height:56px;padding:8px 20px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 38%,var(--bg));margin-bottom:5px;touch-action:manipulation}
+.btn:active,button:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 38%,var(--bg))}
+.act{background:var(--act);color:var(--actink);border-color:var(--act)}:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.row .btn{flex:1 1 240px}
+.bars{display:grid;gap:18px;margin:16px 0 0}.bars>div>a,.bars>div>b{font-weight:700}.line{display:flex;align-items:center;gap:12px}.track{flex:1;background:color-mix(in srgb,var(--ink) 9%,var(--bg));height:26px;border-radius:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--bar)}.dim .track i{opacity:.45}.line strong{flex:none;min-width:5.2em;font-size:calc(24px*var(--k));font-weight:900;line-height:1.2}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:18px}.card{border:2px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);display:flex;flex-direction:column}.card .btn{margin-top:auto}.card ul{margin-bottom:16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:0}.facts div{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;text-align:center}.facts dt{font-size:calc(18px*var(--k));color:var(--soft)}.facts dd{margin:0;font-size:calc(28px*var(--k));font-weight:900;line-height:1.3}
+.ing{list-style:none;padding:0;margin:14px 0}.ing li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;margin:0}.ing b{flex:none;max-width:50%;text-align:right}
+.warn{list-style:none;padding:0;display:grid;gap:12px;margin:16px 0}.warn li{margin:0;padding:14px 16px;border-radius:12px;background:var(--panel);border-left:8px solid var(--bar)}.warn li.bad{background:var(--call);color:var(--callink);border-color:var(--num)}.warn li.bad a{color:inherit}
+.show{border:3px solid var(--ink);border-radius:16px;padding:20px;margin-top:16px;font-size:calc(23px*var(--k));line-height:1.6}.show p{margin:.3em 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--k))),1fr));gap:12px;margin-top:18px}.tiles .btn{min-height:72px;font-size:calc(22px*var(--k));padding:6px}.tiles [aria-current=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
+.meds{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.meds .btn{flex-direction:column;min-height:96px}.meds small{font-weight:400;font-size:calc(17px*var(--k))}
+.tag{display:inline-block;padding:2px 12px;border-radius:8px;font-weight:900;background:var(--hi);color:var(--hiink)}.tag.no{background:var(--num);color:var(--call)}
+#say{position:fixed;inset:auto 0 0;z-index:5;margin:0;border:0;border-top:3px solid var(--bg);border-radius:16px 16px 0 0;min-height:calc(72px*var(--k));padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--act);color:var(--actink);font-size:calc(26px*var(--k));font-weight:900;gap:12px;box-shadow:0 -4px 16px #0004}#say svg{width:1.3em;height:1.3em}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}.facts div{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:10px 16px}}
+@media print{#say,#look{display:none}}
+</style></head><body>
+<section id="look" aria-label="調整畫面"></section>
+<main id="m"></main>
+<button type="button" id="say"></button>
+<script src="data.js"></script><script src="products.js"></script>
+<script>{
+const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,MEDS,LEVEL,SRC,num,cat,group,yuan,warn,talkGroup,talkProduct,talkMeds}=SHOP;
+const src=k=>k?`<a class="small" href="${SRC[k][1]}">來源：${SRC[k][0]}</a>`:'';
+const top=n=>Array.isArray(n)?n[1]:n??0,line=(w,t)=>`<div class="line"><div class="track"><i style="width:${w}%"></i></div><strong>${t}</strong></div>`;
+const BUY=`<a class="btn act" href="index.html#pharmacy">查看附近藥局</a>`,DRUG=`<a class="btn" href="#drugs">有在吃藥？先看這裡</a>`;
+const credit=(u,d)=>`<section class="band"><div class="in small"><p>成分、價格和份數抄自<a href="${u}">保健品比較網站 NutrientCompare 的這一頁</a>，${d}，會變動。白話說明和提醒由學生專題整理。</p><p>每天花費是用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦，我們也沒有檢驗過產品。這些內容不能取代醫師或藥師。</p></div></section>`;
+const bars=(g,now)=>{const m=Math.max(...g.map(p=>p.day));return `<div class="bars">${[...g].sort((a,b)=>a.day-b.day).map(p=>`<div${now&&p.id!==now?' class="dim"':''}>${p.id===now?`<b>這一款：${p.name}</b>`:`<a href="#${p.id}">${p.name}</a>`}${line(p.day/m*100,`約 ${yuan(p)} 元`)}</div>`).join('')}</div>`};
+const other=id=>`<section class="band alt"><div class="in"><h2>看別種保健食品</h2><nav class="tiles" aria-label="保健食品種類">${C.map(c=>`<a class="btn" href="#${c.id}" aria-current="${c.id===id}">${c.n}</a>`).join('')}</nav></div></section>`;
+
+function groupPage(id){const c=cat(id),g=group(id),[name,unit,,tip,s]=KEY[id],m=Math.max(...g.map(p=>top(p.key)));
+ return `<section class="band hero"><div class="in"><a class="back" href="index.html#${id}">← 回「${c.n}有沒有用」</a><h1>${c.n}：3 種比一比</h1><p>${c.one}</p></div></section>
+<section class="band"><div class="in"><h2>一天要多少錢？</h2>${bars(g)}<p>貴不代表比較有效。</p></div></section>
+<section class="band alt"><div class="in"><h2>一份有多少${name}？</h2><div class="bars">${g.map(p=>`<div><a href="#${p.id}">${p.name}</a>${p.key==null?'<p>沒有寫</p>':line(top(p.key)/m*100,`${num(p.key)} ${unit}`)}</div>`).join('')}</div><p><b>${tip}</b></p>${src(s)}</div></section>
+<section class="band"><div class="in"><h2>三款分別是什麼？</h2><div class="cards">${g.map(p=>{const bad=warn(p).find(w=>w.bad);return `<div class="card"><h3>${p.name}</h3><ul><li>一次吃 ${p.each}</li><li>整瓶 ${num(p.price)} 元，可以吃 ${p.servings} 天</li><li>${p.mark?'有健康食品字號':'沒有列出健康食品字號，是一般食品'}</li>${bad?`<li><b>超過台灣的每日上限</b></li>`:''}${p.allergy?`<li>過敏要注意：${p.allergy}</li>`:''}</ul><a class="btn act" href="#${p.id}">看這一款</a></div>`}).join('')}</div><div class="row">${DRUG}${BUY}</div></div></section>${other(id)}${credit(NC+'categories/'+id,'2026 年 12 月底的價格')}`}
+
+function productPage(id){const p=P[id],c=cat(p.c);
+ return `<section class="band hero"><div class="in"><a class="back" href="#${p.c}">← 回「${c.n} 3 種比一比」</a><h1>${p.name}</h1><p>${p.brand}　${p.full}</p>
+<dl class="facts"><div><dt>一天大約</dt><dd>${yuan(p)} 元</dd></div><div><dt>整瓶</dt><dd>${num(p.price)} 元</dd></div><div><dt>一次吃</dt><dd>${p.each.replace(/（.*）/,'')}</dd></div></dl>
+<p>一天吃一份，整瓶可以吃 ${p.servings} 天。${p.us?'這是美國官網的參考價，多半只寄美國。在台灣買，價格會不一樣。':''}</p></div></section>
+<section class="band"><div class="in"><h2>買之前要注意</h2><ul class="warn">${warn(p).map(w=>`<li${w.bad?' class="bad"':''}>${w.t}${w.s?'<br>'+src(w.s):''}${w.med?`<br><a href="#${w.med}">看哪些藥要小心</a>`:''}</li>`).join('')}</ul>
+<h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
+<section class="band alt"><div class="in"><h2>有沒有用？</h2><p><b>${c.one}</b></p><p>${p.mark?`來源網站列出的健康食品字號是「${p.mark}」。有字號，代表政府審查過它的那一項功效，但它還是不是藥。`:'來源網站沒有列出健康食品字號，所以把它當成一般食品。一般食品不能說有保健功效。'}</p><a class="btn" href="index.html#${p.c}">看${c.n}的說明</a></div></section>
+<section class="band"><div class="in"><h2>一份裡面有什麼？</h2><ul class="ing">${p.ing.map(([n,a])=>`<li><span>${n}</span><b>${a}</b></li>`).join('')}</ul>${p.other?`<p class="small">其他材料：${p.other}。</p>`:''}</div></section>
+<section class="band alt"><div class="in"><h2>和同類比，貴不貴？</h2>${bars(group(p.c),id)}</div></section>
+<section class="band"><div class="in"><h2>拿這個給藥師看</h2><div class="show"><p>我想買：<b>${p.brand} ${p.full}</b></p><p>一份有：${p.ing.slice(0,6).map(([n,a])=>n+' '+a).join('、')}${p.ing.length>6?'等':''}</p><p>我現在吃的藥，可以一起吃嗎？我真的需要吃嗎？</p></div><p>請一起帶著平常吃的藥，或藥袋。</p><div class="row">${BUY}${DRUG}</div></div></section>${credit(p.url,(p.date??'2026 年 12 月 28 日')+'的價格')}`}
+
+function medPage(id){const m=MEDS.find(x=>x.id===id);
+ return `<section class="band hero"><div class="in"><a class="back" href="index.html">← 回首頁</a><h1>有在吃藥？先看這裡</h1><p>按一下您吃的藥，看哪些保健食品要小心。不確定自己吃什麼藥，把藥袋拿給藥師看。</p><nav class="tiles meds" aria-label="藥的種類">${MEDS.map(x=>`<a class="btn" href="#${x.id}" aria-current="${x.id===id}">${x.n}<small>${x.ex}</small></a>`).join('')}</nav></div></section>
+${m?`<section class="band" id="r"><div class="in"><h2>有在吃${m.n}</h2><ul class="warn">${m.r.map(([l,x,t,s])=>{const list=x.has?Object.values(P).filter(p=>p.has?.includes(x.has)):[];return `<li${l==='no'?' class="bad"':''}><h3>${x.c?`<a href="index.html#${x.c}">${cat(x.c).n}</a>`:x.n}</h3><span class="tag ${l}">${LEVEL[l]}</span><p>${t}</p>${list.length?`<p class="small">例如：${list.slice(0,4).map(p=>`<a href="#${p.id}">${p.name}</a>`).join('、')}</p>`:''}${src(s)}</li>`}).join('')}</ul></div></section>`:''}
+<section class="band alt"><div class="in"><h2>不要自己停藥</h2><p>這裡只列出這個網站介紹的 12 種保健食品，沒有列到的不代表安全。買之前，把保健食品的名稱和藥袋一起拿給醫師或藥師看。</p><div class="row">${BUY}<a class="btn" href="index.html#help">不確定，就先打電話</a></div></div></section>`}
+
+// 念給我聽：一句一句念，長文字在手機上才不會中斷
+const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+let words='',on=false,turn=0;const S=globalThis.speechSynthesis;
+const face=()=>$('say').innerHTML=on?'停止':EAR+'念給我聽';
+function hush(){turn++;on=false;S?.cancel();face()}
+function say(){hush();const n=turn,q=words.match(/[^。？]+[。？]?/g);on=true;face();
+ const next=()=>{if(n!==turn)return;const t=q.shift();if(!t){on=false;return face()}const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;u.onend=next;u.onerror=()=>{if(n===turn){on=false;face()}};S.speak(u)};next()}
+if(!S)$('say').hidden=true;
+$('say').onclick=()=>on?hush():say();addEventListener('pagehide',hush);
+
+function go(){hush();const h=decodeURIComponent(location.hash.slice(1));let t;
+ if(P[h]){$('m').innerHTML=productPage(h);words=talkProduct(h);t=P[h].name}
+ else if(h==='drugs'||MEDS.some(m=>m.id===h)){$('m').innerHTML=medPage(h);words=talkMeds(h);t='有在吃藥？先看這裡'}
+ else{const id=cat(h)?h:C[0].id;$('m').innerHTML=groupPage(id);words=talkGroup(id);t=cat(id).n+'：3 種比一比'}
+ document.title=t+'｜保健食品白話站';$('r')?$('r').scrollIntoView():scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+}</script></body></html>
