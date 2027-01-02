@@ -86,7 +86,6 @@ const SPEAK = env => ears(env)
 const LONG = '🎤 這段錄音太長了\n\n請一次說一分鐘以內，講重點就好。也可以打字，或傳截圖給我。';
 // 選單「查看附近藥局」：地圖由 Google 提供，位置只有地圖看得到，不會傳給機器人
 const MAP = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}&openExternalBrowser=1`;
-const NHI = 'https://info.nhi.gov.tw/INAE1000/INAE1000S01'; // 健保署的特約醫事機構查詢
 const SHOP = {
   zh: [`📍 想買，先去藥局問藥師
 
@@ -96,7 +95,7 @@ const SHOP = {
 ・不要匯款給不認識的人
 ・有賣，不代表一定有效
 
-地圖會用您的位置，我們看不到。`, [['用地圖找附近藥局', MAP('健保特約藥局'), 'green'], ['查健保特約藥局（健保署）', NHI, 'plain']]],
+地圖會用您的位置，我們看不到。`, [['用地圖找附近藥局', MAP('健保特約藥局'), 'green']]],
   en: [`📍 Ask a pharmacist first
 
 Call first to check they sell it.
@@ -105,7 +104,7 @@ Call first to check they sell it.
 ・Never send strangers money
 ・It may still not work
 
-The map uses your location. We can't see it.`, [['Open the map', MAP('pharmacy'), 'green'], ['Official list (in Chinese)', NHI, 'plain']]],
+The map uses your location. We can't see it.`, [['Open the map', MAP('pharmacy'), 'green']]],
 };
 const join = env => `🔍 保健食品照妖鏡
 
