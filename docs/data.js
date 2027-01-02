@@ -6,7 +6,7 @@ const C=[
  label:'rTG 型 Omega-3，每份 EPA＋DHA 1,000 毫克',level:'對部分人可能有幫助',
  ev:'整理 86 篇研究後發現，心臟病風險只稍微降低。對乾眼症，美國一項大型研究發現和安慰劑差不多。',src:[s('NCCIH 魚油','https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know'),s('魚油和藥物','https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/')],
  care:['吃抗凝血藥或阿斯匹靈的人','準備開刀的人','對魚過敏的人'],
- p:[['Carlson 魚油＋D＋K 180 份',1880,180,'carlson-1751'],['Carlson Elite EPA 60 份',1636,60,'carlson-1686'],['Carlson Elite Omega-3 30 份',932,30,'carlson-1716']]},
+ p:[['Carlson 魚油＋D＋K 60 份',1880,60,'carlson-1751'],['Carlson Elite EPA 60 份',1636,60,'carlson-1686'],['Carlson Elite Omega-3 30 份',932,30,'carlson-1716']]},
 {id:'lutein',n:'葉黃素',one:'不能預防黃斑部病變。只有已到中、晚期的人可能有幫助，要先看眼科。',
  label:'游離型葉黃素 20 毫克，添加玉米黃素',level:'對部分人可能有幫助',
  ev:'美國國家眼科研究所的護眼配方，對中、晚期黃斑部病變有幫助；對沒有病變或早期的人沒有好處。',src:[s('美國國家眼科研究所','https://www.nei.nih.gov/eye-health-information/clinical-trials/age-related-eye-disease-studies-aredsareds2/aredsareds2-frequently-asked-questions')],
@@ -16,7 +16,7 @@ const C=[
  label:'每包 1,000 億 CFU，專利複合菌株',level:'要看菌種和用途',
  ev:'效果要看是哪一種菌、用在什麼問題。身體很虛弱或免疫力很差的人，發生感染等傷害的風險較高。',src:[s('NCCIH 益生菌','https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety')],
  care:['正在化療、免疫力很差的人','正在吃抗生素的人，先問藥師要隔開多久'],
- p:[['豐傑生醫私密舒益生菌 30 份',920,30,'fjb100-intimate-comfort-probiotics'],['大研生醫 1000 億益生菌 30 份',959,30,'daikenshop-4710255450760'],['威德蔓越莓益生菌 30 份',1119,30,'weider-sales-only-cranberry-probiotics-30disney']]},
+ p:[['豐傑生醫私密舒益生菌 30 份',920,30,'fjb100-intimate-comfort-probiotics'],['大研生醫 1000 億益生菌 30 份',1199,30,'daikenshop-4710255450760'],['威德蔓越莓益生菌 30 份',1119,30,'weider-sales-only-cranberry-probiotics-30disney']]},
 {id:'red-yeast-rice',n:'紅麴',one:'它的作用像降膽固醇的藥。已經在吃降膽固醇藥的人，不要一起吃。',
  label:'Monacolin K 12 毫克',level:'有作用，也有風險',
  ev:'含足夠「紅麴菌素 K」的產品可能降低膽固醇，但也可能和降膽固醇藥一樣，傷到肌肉、肝和腎。',src:[s('和安慰劑比較的整理','https://pmc.ncbi.nlm.nih.gov/articles/PMC4045580'),s('NCCIH 紅麴','https://www.nccih.nih.gov/health/red-yeast-rice')],
@@ -31,12 +31,12 @@ const C=[
  label:'海藻鈣、檸檬酸鈣，元素鈣 500 毫克',level:'缺的人才需要補',
  ev:'骨頭需要鈣，但還不清楚鈣片能不能減少骨折。51 歲以上，食物加鈣片一天不要超過 2,000 毫克（美國建議）。',src:[s('骨折研究整理（新聞稿）','https://www.eurekalert.org/news-releases/725849'),s('美國國家衛生研究院 鈣','https://ods.od.nih.gov/factsheets/Calcium-Consumer/'),s('鈣和藥物','https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/')],
  care:['吃甲狀腺藥的人，要隔開 4 小時','正在吃抗生素的人','有過腎結石的人'],
- p:[['Carlson 螯合鈣鎂錠 180 份',618,180,'carlson-5470'],['NOW 珊瑚鈣鎂 D 100 份',1170,100,'nowlife-c0080'],['大研生醫海藻鈣 20 份',600,20,'daikenshop-4710255451095']]},
+ p:[['Carlson 螯合鈣鎂錠 60 份',618,60,'carlson-5470'],['NOW 珊瑚鈣鎂 D 100 份',1170,100,'nowlife-c0080'],['大研生醫海藻鈣 20 份',750,20,'daikenshop-4710255451095']]},
 {id:'b-complex',n:'B 群',one:'沒有缺乏的人，吃了不會比較有精神。一直很累，先去檢查。',
  label:'活性 B12 甲鈷胺 500 微克，B6 P-5-P',level:'缺的人才需要補',
  ev:'飲食中 B12 足夠的人，再補不會更有體力。但年紀大、長期吃糖尿病藥 metformin 的人比較容易缺，可以請醫師檢查。',src:[s('美國國家衛生研究院 B12','https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/')],
  care:['手腳發麻的人：B6 長期吃太多也會造成','腎臟不好的人'],
- p:[['TERRA 阿波羅男性 B 群 30 份',229,30,'terra-apollovitaminb'],['Jarrow B-Right 100 份',925,100,'jarrow-b'],['Carlson B-100 100 份',1074,100,'carlson-2073']]},
+ p:[['TERRA 阿波羅男性 B 群 30 份',229,30,'terra-apollovitaminb'],['Jarrow B-Right 100 份',925,100,'jarrow-b'],['Carlson B-100 50 份',1074,50,'carlson-2073']]},
 {id:'curcumin',n:'薑黃素',one:'對膝蓋痛可能有一點幫助，但證據還不夠。「高吸收」的要小心傷肝。',
  label:'薑黃素 95%，添加胡椒鹼提高吸收率',level:'證據還不夠',
  ev:'初步研究是好的，但需要品質更好的研究。特別加強吸收的產品，可能傷肝。',src:[s('和安慰劑比較的整理','https://pubmed.ncbi.nlm.nih.gov/40731001/'),s('NCCIH 薑黃','https://www.nccih.nih.gov/health/turmeric'),s('紐西蘭藥品安全局','https://medsafe.govt.nz/safety/EWS/2018/Turmeric.asp')],
@@ -85,6 +85,7 @@ help:'不確定的時候，先打電話，不要急著付錢。懷疑是詐騙�
 pharmacy:'想買保健食品，先去藥局問藥師。按一下綠色的按鈕，打開地圖，就可以找附近的藥局。出門前先打電話，問有沒有賣，有沒有開。平常吃的藥，或是藥袋，一起帶去，問能不能一起吃。藥局有賣，不代表一定有效。不認識的人叫您匯錢，不要理他。',
 ads:'想知道政府有沒有警告過這個產品，在這裡打上品牌和產品名稱，再按，幫我查。看到黑色的骷髏頭，就先不要買。一種是產品本身有問題，例如偷偷加了藥，不要用。另一種是廣告被罰過，不一定是產品有毒。沒有查到，也不代表安全。不確定，就拿去問藥師。'};
 Object.assign(SAY,TALK); // 有台語稿的到這裡為止；下面的種類只用國語現成語音念
+TALK.sources='這個網站的資料，是從哪裡來的？產品有沒有被罰過、被警告過，抄自食藥署、衛福部和各地衛生局的公告。有沒有用、誰要小心，主要看美國國家衛生研究院，和醫學期刊的研究。產品的價格，來自品牌官網，和一個民間的比價網站，常常會變。這些單位沒有推薦這個網站。白話說明是學生整理的，買之前，還是要問藥師。';
 for(const c of M)TALK[c.id]=`${c.n.replace(/（.*?）/g,'')}。${c.one}${c.ev}要小心的是：${c.care.join('；')}。`;
 const LK={all:'全部保健食品種類',ads:'查產品有沒有被政府警告或罰過',claims:'哪些話是警訊',label:'怎麼看健康食品標章',help:'求助電話',pharmacy:'附近藥局：想買時先問藥師',...Object.fromEntries(ALL.map(c=>[c.id,c.n+'：有沒有用、誰要小心']))};
 const RULES=[

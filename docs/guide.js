@@ -6,7 +6,7 @@ const SAID={
 'red-yeast-rice':/[紅洪宏][麴麯曲區取去趣渠]|納豆/,glucosamine:/葡萄糖[胺安按氨]|維骨力|軟骨素/,calcium:/[鈣蓋丐][片騙偏]|鈣/,
 'b-complex':/[Bb逼必]\s*[群裙]|維他命\s*[Bb逼]|維生素\s*[Bb逼]|[Bb]\s*12/,curcumin:/[薑姜江將][黃皇]/,coq10:/[Qq]\s*(10|十|ten)|輔酵素|輔酶/i,
 collagen:/[膠交焦教][原園元圓]/,'bitter-melon':/苦瓜|胜肽|勝肽/,enzymes:/[酵笑孝校效][素樹]/,
-help:/電話|求助|幫忙|幫我|救我|救命|詐騙|被騙|騙錢|匯[錢款]|轉帳|檢舉|165|1919|一六五|一九一九/,pharmacy:/[藥要][局劇]|藥房|藥師|哪[裡裏里邊].{0,4}買|去哪.{0,3}買/,label:/標章|小[綠律]人|認證|許可證/,ads:/違規|警告|[被有]罰|處罰|罰過|骷髏|紀錄|記錄/,claims:/廣告|騙人|警訊|誇大|誇張|真的假的|可以相信|買之前/,all:/全部|有哪些|有什麼|首頁|最上面|回到?上面|重新開始/};
+help:/電話|求助|幫忙|幫我|救我|救命|詐騙|被騙|騙錢|匯[錢款]|轉帳|檢舉|165|1919|一六五|一九一九/,pharmacy:/[藥要][局劇]|藥房|藥師|哪[裡裏里邊].{0,4}買|去哪.{0,3}買/,label:/標章|小[綠律]人|認證|許可證/,ads:/違規|警告|[被有]罰|處罰|罰過|骷髏|紀錄|記錄/,claims:/廣告|騙人|警訊|誇大|誇張|真的假的|可以相信|買之前/,sources:/來源|出處|資料.{0,4}(哪|誰|可靠|可信|真)/,all:/全部|有哪些|有什麼|首頁|最上面|回到?上面|重新開始/};
 // 說的是身體狀況時，不直接帶去某一種保健食品，免得像在推薦
 const BODY={lutein:/眼睛|黃斑|視力/,glucosamine:/膝蓋|關節|腳痛/,'red-yeast-rice':/膽固醇|血脂/,'bitter-melon':/血糖|糖尿/,calcium:/骨頭|骨質|骨鬆/,probiotic:/便秘|拉肚子|腸胃/,'fish-oil':/心臟|血管/,collagen:/皮膚|皺紋/,enzymes:/消化|減肥|變瘦/};
 const SOS=/胸[口部]?(很)?[痛悶]|喘不過|不能呼吸|呼吸困難|昏倒|中風|半邊.{0,3}(無力|麻)|突然看不[見到]|想(不開|死)|自殺/;
@@ -15,7 +15,7 @@ function find(texts){
  const pick=(R,t)=>Object.keys(R).filter(k=>R[k].test(t));
  if(texts.some(t=>SOS.test(t)))return{type:'sos'};
  for(const t of texts){
-  const a=pick(SAID,t).filter(k=>k!=='enzymes'||!/輔酵素/.test(t)),c=a.filter(k=>!['help','pharmacy','ads','claims','label','all'].includes(k));
+  const a=pick(SAID,t).filter(k=>k!=='enzymes'||!/輔酵素/.test(t)),c=a.filter(k=>!['help','pharmacy','ads','claims','label','sources','all'].includes(k));
   if(/[藥要][局劇]|藥房/.test(t)&&!/騙|匯|轉帳|165|一六五|救/.test(t))return{type:'go',id:'pharmacy'};
   if(a.includes('help'))return{type:'go',id:'help'};
   if(c.length===1)return{type:'go',id:c[0]};
@@ -49,7 +49,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>';
 const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const P=globalThis.PAGE,SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
-const name=id=>P.names[id]||{help:'打電話求助',pharmacy:'查看附近藥局',ads:'查違規廣告',claims:'哪些廣告不能信',label:'怎麼看標章',all:'全部種類'}[id];
+const name=id=>P.names[id]||{help:'打電話求助',pharmacy:'查看附近藥局',ads:'查違規廣告',claims:'哪些廣告不能信',label:'怎麼看標章',sources:'資料從哪裡來',all:'全部種類'}[id];
 const ITEMS=['help','pharmacy','ads','claims',...P.common]; // 一個一個念只念常見的，其他的用說的或打字找
 const bar=document.createElement('button');bar.type='button';bar.id='mic';
 const d=document.createElement('dialog');d.id='guide';d.setAttribute('aria-labelledby','gh');document.body.append(bar,d);

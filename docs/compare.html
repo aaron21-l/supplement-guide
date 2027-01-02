@@ -36,11 +36,12 @@ p{margin:.5em 0;max-width:36em}a{color:var(--link);text-underline-offset:4px;ove
 <button type="button" id="say"></button>
 <script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="products.js"></script><script src="ads.js"></script>
 <script>{
-const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,num,cat,group,yuan,warn,talkGroup,talkProduct}=SHOP,{MEDS,LEVEL,SRC,names,talkMeds}=MED;
+const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,CHECK,num,cat,group,yuan,warn,talkGroup,talkProduct}=SHOP,{MEDS,LEVEL,SRC,names,talkMeds}=MED;
 const src=k=>k?`<a class="small" href="${SRC[k][1]}">來源：${SRC[k][0]}</a>`:'';
 const top=n=>Array.isArray(n)?n[1]:n??0,line=(w,t)=>`<div class="line"><div class="track"><i style="width:${w}%"></i></div><strong>${t}</strong></div>`;
 const BUY=`<a class="btn act" href="index.html#pharmacy">查看附近藥局</a>`,DRUG=`<a class="btn" href="#drugs">有在吃藥？先看這裡</a>`;
-const credit=(u,d)=>`<section class="band"><div class="in small"><p>成分、價格和份數抄自<a href="${u}">保健品比較網站 NutrientCompare 的這一頁</a>，${d}，會變動。白話說明和提醒由學生專題整理。</p><p>每天花費是用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦，我們也沒有檢驗過產品。這些內容不能取代醫師或藥師。</p></div></section>`;
+// 每一頁最下面的出處：品牌官網和政府資料放前面，比價網站也要留原始連結（他們要求的）
+const credit=(u,g,x='')=>`<section class="band"><div class="in small"><h2>這一頁的資料從哪裡來</h2><ul>${g.map(p=>`<li>${g.length>1?p.name+'：':''}<a href="${p.web}">${p.id.startsWith('huato')?'賣家網站':'品牌官網'}</a>，${CHECK[p.chk]}。${p.gov?`也查過<a href="${p.gov[1]}">${p.gov[0]}</a>。`:''}</li>`).join('')}<li><a href="${u}">比價網站 NutrientCompare 的這一頁</a>：價格、份數和標示一開始抄自這裡，和官網不一樣的，已經改成官網寫的。</li></ul>${x}<p>官網是賣東西的人寫的，說產品多好，不要全信。價格是 2026 年 12 月底到 2027 年 1 月 2 日看到的，會變動。美金用 1 元換台幣約 33 元算。</p><p>每天花費是用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦，我們也沒有檢驗過產品。白話說明由學生專題整理，不能取代醫師或藥師。</p><p><a href="index.html#sources">看整個網站的資料來源</a></p></div></section>`;
 const bars=(g,now)=>{const m=Math.max(...g.map(p=>p.day));return `<div class="bars">${[...g].sort((a,b)=>a.day-b.day).map(p=>`<div${now&&p.id!==now?' class="dim"':''}>${p.id===now?`<b>這一款：${p.name}</b>`:`<a href="#${p.id}">${p.name}</a>`}${line(p.day/m*100,`約 ${yuan(p)} 元`)}</div>`).join('')}</div>`};
 const other=id=>`<section class="band alt"><div class="in"><h2>看別種保健食品</h2><nav class="tiles" aria-label="保健食品種類">${C.map(c=>`<a class="btn" href="#${c.id}" aria-current="${c.id===id}">${c.n}</a>`).join('')}</nav></div></section>`;
 
@@ -48,7 +49,7 @@ function groupPage(id){const c=cat(id),g=group(id),[name,unit,,tip,s]=KEY[id],m=
  return `<section class="band hero"><div class="in"><a class="back" href="index.html#${id}">← 回「${c.n}有沒有用」</a><h1>${c.n}：3 種比一比</h1><p>${c.one}</p></div></section>
 <section class="band"><div class="in"><h2>一天要多少錢？</h2>${bars(g)}<p>貴不代表比較有效。</p></div></section>
 <section class="band alt"><div class="in"><h2>一份有多少${name}？</h2><div class="bars">${g.map(p=>`<div><a href="#${p.id}">${p.name}</a>${p.key==null?'<p>沒有寫</p>':line(top(p.key)/m*100,`${num(p.key)} ${unit}`)}</div>`).join('')}</div><p><b>${tip}</b></p>${src(s)}</div></section>
-<section class="band"><div class="in"><h2>三款分別是什麼？</h2><div class="cards">${g.map(p=>{const bad=warn(p).find(w=>w.bad);return `<div class="card"><h3>${p.name}</h3><ul><li>一次吃 ${p.each}</li><li>整瓶 ${num(p.price)} 元，可以吃 ${p.servings} 天</li><li>${p.mark?'有健康食品字號':'沒有列出健康食品字號，是一般食品'}</li>${bad?`<li><b>超過台灣的每日上限</b></li>`:''}${p.allergy?`<li>過敏要注意：${p.allergy}</li>`:''}</ul><a class="btn act" href="#${p.id}">看這一款</a></div>`}).join('')}</div><div class="row">${DRUG}${BUY}</div></div></section>${other(id)}${credit(NC+'categories/'+id,'2026 年 12 月底的價格')}`}
+<section class="band"><div class="in"><h2>三款分別是什麼？</h2><div class="cards">${g.map(p=>{const bad=warn(p).find(w=>w.bad);return `<div class="card"><h3>${p.name}</h3><ul><li>一次吃 ${p.each}</li><li>整瓶 ${num(p.price)} 元，可以吃 ${p.servings} 天</li><li>${p.mark?'有健康食品字號':'沒有健康食品字號，是一般食品'}</li>${bad?`<li><b>超過台灣的每日上限</b></li>`:''}${p.allergy?`<li>過敏要注意：${p.allergy}</li>`:''}</ul><a class="btn act" href="#${p.id}">看這一款</a></div>`}).join('')}</div><div class="row">${DRUG}${BUY}</div></div></section>${other(id)}${credit(NC+'categories/'+id,g)}`}
 
 // 產品的廣告如果被政府罰過，在注意事項最上面放黑色的提醒
 async function fined(id){const p=P[id];try{const r=await fetch('/ads',{method:'POST',body:p.name});if(!r.ok)return;const x=(await r.json()).same[0];if(!x||location.hash.slice(1)!==id)return;
@@ -59,10 +60,10 @@ function productPage(id){const p=P[id],c=cat(p.c);
 <p>一天吃一份，整瓶可以吃 ${p.servings} 天。${p.us?'這是美國官網的參考價，多半只寄美國。在台灣買，價格會不一樣。':''}</p></div></section>
 <section class="band"><div class="in"><h2>買之前要注意</h2><ul class="warn" id="w">${warn(p).map(w=>`<li${w.bad?' class="bad"':''}>${w.t}${w.s?'<br>'+src(w.s):''}${w.med?`<br><a href="#${w.med}">看哪些藥要小心</a>`:''}</li>`).join('')}</ul>
 <p><a class="btn" href="index.html#ads=${encodeURIComponent(p.name)}">查政府有沒有警告或罰過這個產品</a></p><h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
-<section class="band alt"><div class="in"><h2>有沒有用？</h2><p><b>${c.one}</b></p><p>${p.mark?`來源網站列出的健康食品字號是「${p.mark}」。有字號，代表政府審查過它的那一項功效，但它還是不是藥。`:'來源網站沒有列出健康食品字號，所以把它當成一般食品。一般食品不能說有保健功效。'}</p><a class="btn" href="index.html#${p.c}">看${c.n}的說明</a></div></section>
+<section class="band alt"><div class="in"><h2>有沒有用？</h2><p><b>${c.one}</b></p><p>${p.mark?`食藥署查得到它的健康食品字號「${p.mark}」。有字號，代表政府審查過它的那一項功效，但它還是不是藥。`:'食藥署的健康食品名單裡沒有這一款，所以它是一般食品。一般食品不能說有保健功效。'}</p><a class="btn" href="index.html#${p.c}">看${c.n}的說明</a></div></section>
 <section class="band"><div class="in"><h2>一份裡面有什麼？</h2><ul class="ing">${p.ing.map(([n,a])=>`<li><span>${n}</span><b>${a}</b></li>`).join('')}</ul>${p.other?`<p class="small">其他材料：${p.other}。</p>`:''}</div></section>
 <section class="band alt"><div class="in"><h2>和同類比，貴不貴？</h2>${bars(group(p.c),id)}</div></section>
-<section class="band"><div class="in"><h2>拿這個給藥師看</h2><div class="show"><p>我想買：<b>${p.brand} ${p.full}</b></p><p>一份有：${p.ing.slice(0,6).map(([n,a])=>n+' '+a).join('、')}${p.ing.length>6?'等':''}</p><p>我現在吃的藥，可以一起吃嗎？我真的需要吃嗎？</p></div><p>請一起帶著平常吃的藥，或藥袋。</p><div class="row">${BUY}${DRUG}</div></div></section>${credit(p.url,(p.date??'2026 年 12 月 28 日')+'的價格')}`}
+<section class="band"><div class="in"><h2>拿這個給藥師看</h2><div class="show"><p>我想買：<b>${p.brand} ${p.full}</b></p><p>一份有：${p.ing.slice(0,6).map(([n,a])=>n+' '+a).join('、')}${p.ing.length>6?'等':''}</p><p>我現在吃的藥，可以一起吃嗎？我真的需要吃嗎？</p></div><p>請一起帶著平常吃的藥，或藥袋。</p><div class="row">${BUY}${DRUG}</div></div></section>${credit(p.url,[p])}`}
 
 function medPage(id){const m=MEDS.find(x=>x.id===id);
  return `<section class="band hero"><div class="in"><a class="back" href="index.html">← 回首頁</a><h1>有在吃藥？先看這裡</h1><p>按一下您吃的藥，看哪些保健食品要小心。不確定自己吃什麼藥，把藥袋拿給藥師看。</p><nav class="tiles meds" aria-label="藥的種類">${MEDS.map(x=>`<a class="btn" href="#${x.id}" aria-current="${x.id===id}">${x.n}<small>${x.ex}</small></a>`).join('')}</nav></div></section>

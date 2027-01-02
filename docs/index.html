@@ -41,6 +41,7 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 .act{background:var(--act);color:var(--actink);border-color:var(--act)}
 .map{background:var(--act);color:var(--actink);border-color:var(--act);min-height:84px;width:100%;gap:12px;font-size:calc(26px*var(--k));font-weight:900}.map svg{flex:none;width:1.5em;height:1.5em}
 .dial{background:var(--num);border-color:var(--num);color:var(--call);min-height:64px;font-size:calc(24px*var(--k))}
+#src{columns:2;column-gap:40px;margin-top:24px}#src>div{break-inside:avoid;padding-bottom:22px}@media(max-width:780px){#src{columns:1}}#sources h4{font-size:calc(20px*var(--k));margin:18px 0 0}#sources summary{cursor:pointer;font-weight:700;min-height:48px;padding:8px 0;color:var(--link)}
 @media(max-width:780px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tiles a{min-height:66px}#groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#groups button,#tiles a{word-break:keep-all;overflow-wrap:anywhere}#tq::placeholder{font-size:.8em}.vs,.vs.two,.cols,.ba{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){[data-size="2"] #tiles,[data-size="3"] #tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-look=dark] .call{border-block:2px solid}
@@ -60,21 +61,21 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 <form id="af"><label for="aq">產品名稱</label><input id="aq" type="search" maxlength="60" placeholder="例如：某某牌葉黃素" autocomplete="off" enterkeyhint="search"><button class="act">幫我查</button></form>
 <div id="ar" aria-live="polite"></div>
 <div class="row"><button type="button" class="hear" data-talk="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><a class="btn" href="https://pmds.fda.gov.tw/illegalad/" target="_blank" rel="noopener">到食藥署網站自己查</a></div>
-<p class="small">「產品有問題」抄自<a href="https://dep.mohw.gov.tw/docmap/lp-3190-108-1-20.html">衛福部</a>、<a href="https://www.drugoffice.gov.hk/eps/do/tc/consumer/safety_alerts_and_medical_recalls/index.html">香港衞生署</a>和<a href="https://www.fda.gov/drugs/medication-health-fraud/medication-health-fraud-notifications">美國 FDA</a> 的公告，不是全部。「廣告被罰」來自食藥署的開放資料，再加上<a href="https://health.gov.taipei/News.aspx?n=13A23138C06A3532&amp;sms=8E7386D329C4B210">台北市</a>和桃園市衛生局的公告<span id="au"></span>。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。成分來自食藥署的開放資料：<a href="https://data.gov.tw/dataset/6951">健康食品</a>、<a href="https://data.gov.tw/dataset/9047">進口錠狀膠囊食品</a>和<a href="https://data.gov.tw/dataset/9046">國產維生素類食品</a>，2027 年 1 月 2 日下載。國產的飲品、粉包和一般膠囊不用登記，所以查不到很正常。</p></div></section>
+<p class="small">資料抄自食藥署、衛福部和各地衛生局公布的紀錄<span id="au"></span>，不是全部。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。<a href="#sources">看這些資料從哪裡來</a></p></div></section>
 <section class="band alt" id="pharmacy"><div class="in"><h2>想買，先去藥局問藥師</h2><button type="button" class="hear" data-talk="pharmacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px">
 <div><a class="btn map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%81%A5%E4%BF%9D%E7%89%B9%E7%B4%84%E8%97%A5%E5%B1%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22z"/><path d="M12 6.3v6.8M8.6 9.7h6.8" stroke-width="2.6"/></svg>用地圖找附近藥局</a><p>手機問能不能用您的位置，請按「允許」。位置只給 Google 地圖用，我們看不到。</p></div>
 <div><ul><li>出門前先打電話，問有沒有賣、有沒有開。</li><li>帶著平常吃的藥或藥袋，問能不能一起吃。</li><li>不要匯款給不認識的人。</li><li>藥局有賣，不代表一定有效。</li></ul></div></div></div></section>
 <section class="band call" id="help"><div class="in"><h2>不確定，就先打電話</h2><button type="button" class="hear" data-talk="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px"><div><b>165</b><p><a class="btn dial" href="tel:165">按這裡，打 165</a></p><p>懷疑是詐騙，或已經匯錢。</p></div><div><b>1919</b><p><a class="btn dial" href="tel:1919">按這裡，打 1919</a></p><p>問食品問題，或檢舉誇大廣告。</p></div></div></div></section>
-<section class="band"><div class="in small"><p>產品價格與份數引用自「保健品比較網站 NutrientCompare」，2026 年 12 月底至 2027 年 1 月 1 日讀取，會變動；部分注意事項也參考該網站。每個產品頁的最下面有原始出處。每天花費是我們用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦。</p>
-<p>台語解說是電腦合成的聲音，由<a href="http://tts001.ivoice.tw:8804/">陽明交通大學台語語音合成網站</a>產生，只供學生專題非商業使用。</p>
-<p>白話說明由學生專題整理，不能取代醫師或藥師。<a href="privacy.html">我們會留下哪些資料</a></p></div></section>
+<section class="band" id="sources"><div class="in"><h2>這些資料從哪裡來</h2><p>這個網站由學生整理。下面的單位公開了資料，但沒有參與製作，也沒有推薦這個網站。</p><button type="button" class="hear" data-talk="sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div id="src"></div>
+<p class="small">白話說明還沒有請醫師或藥師審過，不能取代醫師或藥師。產品只是舉例，不是推薦。每天花費是用價格除以份數，假設一天吃一份。</p><p class="small"><a href="privacy.html">我們會留下哪些資料</a></p></div></section>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <dialog id="play" aria-labelledby="ph"><h2 id="ph"></h2><div class="row" role="group" aria-label="語言"><button type="button" data-lang="zh">國語</button><button type="button" data-lang="tai">台語</button></div><div class="row"><button type="button" id="pt"></button><button type="button" id="pc">關閉</button><button type="button" id="pg">找別的</button></div><p id="pm" role="status"></p><p id="px"></p></dialog>
-<script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="tai.js"></script>
+<script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="sources.js"></script><script src="tai.js"></script>
 <script>{
 const $=i=>document.getElementById(i),{C,ALL,GROUPS,TALK,seek}=DATA,TAI=globalThis.TAI||{};
 let cur='fish-oil',tts=null;
 const HEAR=id=>`<button type="button" class="hear" data-talk="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button>`;
+$('src').innerHTML=SOURCES.html();
 const day=p=>p[1]/p[2],esc=s=>s.replace(/"/g,'&quot;');
 // 上面的清單：平常是常見的 12 種，按分類或打字找的時候換成找到的
 let what='常見的 12 種',shown=C,grp=-1;
@@ -113,7 +114,7 @@ async function play(){hush();const n=turn;if(!has(lang))return face('這個裝�
   if(n===turn){on=false;face()}
  }catch(x){if(n!==turn)return;on=false;if(x?.code==='not_granted')tts=null;face(x?.code==='viewer_stopped'?'':'聲音播不出來，請再按一次，或看下面的文字。')}}
 function talk(id){now=id;try{if(localStorage.getItem('supp-lang')==='tai')lang='tai'}catch{}if(!has(lang))lang=has('zh')?'zh':'tai';
- $('ph').textContent=ALL.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
+ $('ph').textContent=ALL.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？',sources:'這些資料從哪裡來'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-talk]');if(b)talk(b.dataset.talk)});
 $('play').onclick=e=>{const l=e.target.dataset.lang;if(l){lang=l;try{localStorage.setItem('supp-lang',l)}catch{}play()}
  else if(e.target.id==='pt'){if(on){hush();face()}else play()}
