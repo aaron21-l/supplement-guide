@@ -67,10 +67,10 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 <section class="band call" id="help"><div class="in"><h2>不確定，就先打電話</h2><button type="button" class="hear" data-talk="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px"><div><b>165</b><p><a class="btn dial" href="tel:165">按這裡，打 165</a></p><p>懷疑是詐騙，或已經匯錢。</p></div><div><b>1919</b><p><a class="btn dial" href="tel:1919">按這裡，打 1919</a></p><p>問食品問題，或檢舉誇大廣告。</p></div></div></div></section>
 <section class="band"><div class="in small"><p>產品價格與份數引用自「保健品比較網站 NutrientCompare」，2026 年 12 月底至 2027 年 1 月 1 日讀取，會變動；部分注意事項也參考該網站。每個產品頁的最下面有原始出處。每天花費是我們用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦。</p>
 <p>台語解說是電腦合成的聲音，由<a href="http://tts001.ivoice.tw:8804/">陽明交通大學台語語音合成網站</a>產生，只供學生專題非商業使用。</p>
-<p>白話說明由學生專題整理，不能取代醫師或藥師。</p></div></section>
+<p>白話說明由學生專題整理，不能取代醫師或藥師。<a href="privacy.html">我們會留下哪些資料</a></p></div></section>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <dialog id="play" aria-labelledby="ph"><h2 id="ph"></h2><div class="row" role="group" aria-label="語言"><button type="button" data-lang="zh">國語</button><button type="button" data-lang="tai">台語</button></div><div class="row"><button type="button" id="pt"></button><button type="button" id="pc">關閉</button><button type="button" id="pg">找別的</button></div><p id="pm" role="status"></p><p id="px"></p></dialog>
-<script src="more.js"></script><script src="data.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="tai.js"></script>
+<script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="tai.js"></script>
 <script>{
 const $=i=>document.getElementById(i),{C,ALL,GROUPS,TALK,seek}=DATA,TAI=globalThis.TAI||{};
 let cur='fish-oil',tts=null;

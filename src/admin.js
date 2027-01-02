@@ -1,4 +1,4 @@
-// 監控後台 /admin。只記「發生幾次」，不記訊息內容、LINE 帳號或誰看了網頁。
+// 監控後台 /admin。只記「發生幾次」，不記訊息內容、LINE 帳號、誰看了網頁或誰在吃什麼藥。
 // 帳號密碼放在 Cloudflare 的 Secrets：ADMIN_USER、ADMIN_PASSWORD
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import '../docs/more.js'; import '../docs/data.js';
@@ -146,8 +146,9 @@ function board({ counts, checks }, days) {
 ${bars('判讀結果', `近 ${days} 天，機器人回覆的燈號`, [['骷髏頭（產品有問題）', 'alert', 'ink'], ['骷髏頭（廣告被罰過）', 'skull', 'ink'], ['紅燈', 'danger', 'bad'], ['黃燈', 'caution', 'warn'], ['沒有明顯警訊', 'ok', 'gray'], ['一般問答', 'chat', 'gray']].map(([name, k, tone]) => ({ name, tone, n: sum(['level:' + k]) })))}
 ${bars('最多人看的種類', `近 ${days} 天，網頁上被點開的保健食品`, topics)}
 ${bars('大家怎麼問', `近 ${days} 天，LINE 收到的查證`, [['文字', 'text'], ['圖片', 'image'], ['語音', 'audio'], ['群組', 'group']].map(([name, k]) => ({ name, n: sum(['line:' + k]) })))}
+${bars('我在吃的藥', `近 ${days} 天，只數次數，看不到誰選了什麼藥`, [['打開', 'open'], ['同意', 'agree'], ['提醒過', 'hit'], ['刪除', 'wipe']].map(([name, k]) => ({ name, n: sum(['meds:' + k]) })))}
 ${bars('網頁查違規廣告', `近 ${days} 天，在網頁上搜尋產品名稱`, [['查到政府紀錄', 'hit'], ['沒有查到', 'none']].map(([name, k]) => ({ name, n: sum(['ads:' + k]) })))}</div>
-<footer>只記錄次數，不記錄訊息內容、LINE 帳號或搜尋的字。日期以台灣時間計算。</footer><div id="tip" role="status" hidden></div>`;
+<footer>只記錄次數，不記錄訊息內容、LINE 帳號、搜尋的字，也看不到誰在吃什麼藥。日期以台灣時間計算。</footer><div id="tip" role="status" hidden></div>`;
 }
 
 const CSS = `:root{color-scheme:light dark;--page:light-dark(#f9f9f9,#0b0b0b);--card:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666,#9c9c9c);--line:light-dark(#e7e7e7,#303030);--base:light-dark(#c2c2c2,#474747);--bar:light-dark(#257de0,#338ced);--act:light-dark(#1f5c3a,#a5dcb5);--actink:light-dark(#fff,#16261b);--good:#0aac23;--bad:#dc3c3d;--warn:#fbb315}

@@ -34,9 +34,9 @@ p{margin:.5em 0;max-width:36em}a{color:var(--link);text-underline-offset:4px;ove
 <section id="look" aria-label="調整畫面"></section>
 <main id="m"></main>
 <button type="button" id="say"></button>
-<script src="more.js"></script><script src="data.js"></script><script src="products.js"></script><script src="ads.js"></script>
+<script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="products.js"></script><script src="ads.js"></script>
 <script>{
-const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,MEDS,LEVEL,SRC,num,cat,group,yuan,warn,talkGroup,talkProduct,talkMeds}=SHOP;
+const $=i=>document.getElementById(i),{C,NC}=DATA,{P,KEY,num,cat,group,yuan,warn,talkGroup,talkProduct}=SHOP,{MEDS,LEVEL,SRC,names,talkMeds}=MED;
 const src=k=>k?`<a class="small" href="${SRC[k][1]}">來源：${SRC[k][0]}</a>`:'';
 const top=n=>Array.isArray(n)?n[1]:n??0,line=(w,t)=>`<div class="line"><div class="track"><i style="width:${w}%"></i></div><strong>${t}</strong></div>`;
 const BUY=`<a class="btn act" href="index.html#pharmacy">查看附近藥局</a>`,DRUG=`<a class="btn" href="#drugs">有在吃藥？先看這裡</a>`;
@@ -66,8 +66,9 @@ function productPage(id){const p=P[id],c=cat(p.c);
 
 function medPage(id){const m=MEDS.find(x=>x.id===id);
  return `<section class="band hero"><div class="in"><a class="back" href="index.html">← 回首頁</a><h1>有在吃藥？先看這裡</h1><p>按一下您吃的藥，看哪些保健食品要小心。不確定自己吃什麼藥，把藥袋拿給藥師看。</p><nav class="tiles meds" aria-label="藥的種類">${MEDS.map(x=>`<a class="btn" href="#${x.id}" aria-current="${x.id===id}">${x.n}<small>${x.ex}</small></a>`).join('')}</nav></div></section>
-${m?`<section class="band" id="r"><div class="in"><h2>有在吃${m.n}</h2><ul class="warn">${m.r.map(([l,x,t,s])=>{const list=x.has?Object.values(P).filter(p=>p.has?.includes(x.has)):[];return `<li${l==='no'?' class="bad"':''}><h3>${x.c?`<a href="index.html#${x.c}">${cat(x.c).n}</a>`:x.n}</h3><span class="tag ${l}">${LEVEL[l]}</span><p>${t}</p>${list.length?`<p class="small">例如：${list.slice(0,4).map(p=>`<a href="#${p.id}">${p.name}</a>`).join('、')}</p>`:''}${src(s)}</li>`}).join('')}</ul></div></section>`:''}
-<section class="band alt"><div class="in"><h2>不要自己停藥</h2><p>這裡只列出這個網站介紹的 12 種保健食品，沒有列到的不代表安全。買之前，把保健食品的名稱和藥袋一起拿給醫師或藥師看。</p><div class="row">${BUY}<a class="btn" href="index.html#help">不確定，就先打電話</a></div></div></section>`}
+${m?`<section class="band" id="r"><div class="in"><h2>有在吃${m.n}</h2><ul class="warn">${m.r.map(r=>{const [l,ids,t,s,x={}]=r,list=x.has?Object.values(P).filter(p=>p.has?.includes(x.has)):[];return `<li${l==='no'?' class="bad"':''}><h3>${x.n?names(r):ids.map(i=>`<a href="index.html#${i}">${DATA.ALL.find(c=>c.id===i).n}</a>`).join('、')}</h3><span class="tag ${l}">${LEVEL[l]}</span><p>${t}</p>${list.length?`<p class="small">例如：${list.slice(0,4).map(p=>`<a href="#${p.id}">${p.name}</a>`).join('、')}</p>`:''}${s.map(src).join('<br>')}</li>`}).join('')}</ul></div></section>`:''}
+<section class="band alt"><div class="in"><h2>讓 LINE 幫您記住</h2><p>在 LINE 按選單的「我在吃的藥」，選一次就好。之後您傳廣告來，它會幫您對照，提醒哪些不要一起吃。</p><div class="row"><a class="btn act" href="/line">打開 LINE 小幫手</a><a class="btn" href="privacy.html">它會記什麼？怎麼刪掉？</a></div></div></section>
+<section class="band"><div class="in"><h2>不要自己停藥</h2><p>這裡只列出我們查得到的，沒有列到的不代表安全。這份清單還沒有請醫師或藥師審過。買之前，把保健食品的名稱和藥袋一起拿給醫師或藥師看。</p><div class="row">${BUY}<a class="btn" href="index.html#help">不確定，就先打電話</a></div></div></section>`}
 
 // 念給我聽：一句一句念，長文字在手機上才不會中斷
 const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';

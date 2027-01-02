@@ -1,14 +1,15 @@
-// 聊天室下面的四格選單（LINE 圖文選單）。圖在 docs/menu.png，原圖是 tools/menu.html
+// 聊天室下面的選單（LINE 圖文選單）：上面一長條是「我在吃的藥」，下面四格。圖在 docs/menu.png，原圖是 tools/menu.html
 // 打開 /status 時會檢查，圖或按鈕改過就自動換成新的。只在手機的一對一聊天出現，群組和電腦版看不到
-const W = 2500, H = 900, TAG = '四格選單 ';
-const spot = (x, y, action) => ({ bounds: { x: x * W / 2, y: y * H / 2, width: W / 2, height: H / 2 }, action });
+const W = 2500, H = 1200, TAG = '照妖鏡選單 ', OURS = /^(照妖鏡|四格)選單 /; // 四格：改版以前的名字，要一起清掉
+const spot = (x, y, action, wide) => ({ bounds: { x: x * W / 2, y: y * H / 3, width: wide ? W : W / 2, height: H / 3 }, action });
 export const design = site => ({
   size: { width: W, height: H }, selected: true, chatBarText: '按這裡開關選單',
   areas: [
-    spot(0, 0, { type: 'uri', label: '網站', uri: site + '?openExternalBrowser=1' }),
-    spot(1, 0, { type: 'postback', label: '語音輸入', data: 'voice', inputOption: 'openVoice' }), // 直接打開 LINE 的錄音鍵
-    spot(0, 1, { type: 'postback', label: '查看附近藥局', data: 'pharmacy', displayText: '查看附近藥局' }),
-    spot(1, 1, { type: 'uri', label: '撥打165', uri: 'tel:165' }),
+    spot(0, 0, { type: 'postback', label: '我在吃的藥', data: 'meds', displayText: '我在吃的藥' }, true),
+    spot(0, 1, { type: 'uri', label: '網站', uri: site + '?openExternalBrowser=1' }),
+    spot(1, 1, { type: 'postback', label: '語音輸入', data: 'voice', inputOption: 'openVoice' }), // 直接打開 LINE 的錄音鍵
+    spot(0, 2, { type: 'postback', label: '查看附近藥局', data: 'pharmacy', displayText: '查看附近藥局' }),
+    spot(1, 2, { type: 'uri', label: '撥打165', uri: 'tel:165' }),
   ],
 });
 
@@ -24,7 +25,7 @@ export async function install(env, ask, line) {
     const name = TAG + [...new Uint8Array(hash)].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
     const [list, now] = await Promise.all([ask(env, 'richmenu/list'), ask(env, 'user/all/richmenu')]);
     if (!list) return '讀不到目前的選單';
-    const ours = (list.richmenus ?? []).filter(m => m.name?.startsWith(TAG)), same = ours.filter(m => m.name === name);
+    const ours = (list.richmenus ?? []).filter(m => OURS.test(m.name)), same = ours.filter(m => m.name === name);
     if (now && same.some(m => m.richMenuId === now.richMenuId)) return '';
     const use = async id => (await line(env, 'user/all/richmenu/' + id)).ok;
     let done = false;

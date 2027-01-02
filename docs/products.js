@@ -3,21 +3,7 @@
 // 台灣的每日上限取自法規附表，藥物的注意事項取自下面 SRC 列的官方或醫院網頁。
 {
 const {C,NC}=DATA;
-const SRC={
- law:['食品添加物標準附表','https://www.laws.taipei.gov.tw/lawatt/Law/A040170050005600-20230810-2000-008.pdf'],
- q10:['衛福部 Q10 規定','https://mohw.gov.tw/dl-56733-0e328171-80e2-4095-b69d-8ef6721edb02.html'],
- k:['美國國家衛生研究院 維他命 K','https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/'],
- fish:['美國國家衛生研究院 Omega-3','https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/'],
- turmeric:['紐西蘭藥品安全局 薑黃','https://medsafe.govt.nz/safety/EWS/2018/Turmeric.asp'],
- joint:['NCCIH 葡萄糖胺','https://www.nccih.nih.gov/health/chondroitin'],
- red:['NCCIH 紅麴','https://www.nccih.nih.gov/health/red-yeast-rice'],
- ca:['美國國家衛生研究院 鈣和藥物','https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/'],
- mg:['美國國家衛生研究院 鎂和藥物','https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/'],
- melon:['美國 MSK 癌症中心 苦瓜','https://www.mskcc.org/cancer-care/integrative-medicine/herbs/bitter-melon'],
- coq:['NCCIH Q10','https://www.nccih.nih.gov/health/coenzyme-q10'],
- b12:['美國國家衛生研究院 B12','https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/'],
- eye:['美國國家眼科研究所','https://www.nei.nih.gov/eye-health-information/clinical-trials/age-related-eye-disease-studies-aredsareds2/aredsareds2-frequently-asked-questions'],
- gait:['美國 GAIT 研究','https://www.nih.gov/node/22461']};
+const SRC=globalThis.MED.SRC; // 出處都放在 docs/meds.js
 // [品牌, 完整名稱, 每次吃多少, 成分, 做成膠囊用的材料, 過敏原（空白＝來源沒有寫）, 其他]
 // us：價格是美國官網的參考價；mark：健康食品字號；over：超過台灣上限；has：含有會影響藥物的成分；tip：這一款才有的提醒
 const D={
@@ -71,31 +57,7 @@ coq10:['Q10','毫克',[100,200,100],'台灣規定食品一天最多 30 毫克，
 collagen:['膠原蛋白','毫克',[6600,2300,5000],'不收廠商錢的研究，看不出對皮膚有幫助，所以不用比誰多。'],
 'bitter-melon':['苦瓜原料','毫克',[320,750,150],'三家用的原料不一樣，數字不能直接比。'],
 enzymes:['鳳梨酵素','毫克',[500,200,null],'三款的內容差很多，第三款沒有寫是哪一種酵素。']};
-// 有在吃藥的人：no＝不要一起吃，gap＝要隔開時間，ask＝先問醫師或藥師。c 是整類，has 是含某種成分的產品
-const LEVEL={no:'不要一起吃',gap:'要隔開時間',ask:'先問醫師或藥師'};
-const MEDS=[
-{id:'blood',n:'抗凝血藥、阿斯匹靈',ex:'例如可邁丁、保栓通',r:[
- ['no',{c:'coq10'},'台灣規定包裝要寫：吃 warfarin（可邁丁）的人不宜食用。','q10'],
- ['no',{c:'curcumin'},'曾有人吃可邁丁又吃薑黃產品，幾週後血變得很難凝固。煮菜用的薑黃不算。','turmeric'],
- ['ask',{has:'k',n:'含維他命 K 的產品'},'維他命 K 會影響可邁丁的藥效。不要自己加，也不要突然停。','k'],
- ['ask',{c:'fish-oil'},'吃很多魚油，可能比較容易流血。','fish'],
- ['ask',{c:'glucosamine'},'和可邁丁一起吃，可能比較容易流血。','joint'],
- ['ask',{has:'natto',n:'含納豆激酶的產品'},'廠商提醒，吃抗凝血藥的人要先問醫師。'],
- ['ask',{has:'bromelain',n:'含鳳梨酵素的產品'},'有廠商提醒，吃抗凝血藥或阿斯匹靈的人要先問醫師。']]},
-{id:'statin',n:'降膽固醇藥',ex:'例如立普妥、冠脂妥',r:[
- ['no',{c:'red-yeast-rice'},'紅麴的作用像同一類的藥。一起吃，可能傷到肌肉和肝。','red']]},
-{id:'sugar',n:'血糖藥、胰島素',ex:'例如庫魯化',r:[
- ['ask',{c:'bitter-melon'},'兩個加在一起，血糖可能降太低。','melon'],
- ['ask',{c:'coq10'},'可能影響胰島素的作用。','coq'],
- ['ask',{c:'glucosamine'},'有些人吃了，血糖會變高。','joint'],
- ['ask',{c:'b-complex'},'庫魯化吃久了，身體可能缺 B12。請醫師抽血檢查，再決定要不要補。','b12']]},
-{id:'thyroid',n:'甲狀腺藥',ex:'例如昂特欣',r:[
- ['gap',{c:'calcium'},'鈣會讓藥吸收變差，至少隔開 4 小時。','ca']]},
-{id:'antibiotic',n:'抗生素',ex:'有人叫它消炎藥，不確定就問藥師',r:[
- ['gap',{c:'calcium'},'有些抗生素碰到鈣，效果會變差。至少隔開 2 小時，確切時間問藥師。','ca'],
- ['gap',{has:'mineral',n:'含鎂或鋅的產品'},'有些抗生素要在吃鎂之前 2 小時，或吃鎂之後 4 到 6 小時再吃。鋅也要隔開，時間問藥師。','mg'],
- ['ask',{c:'probiotic'},'要隔開多久，請問藥師。']]}];
-
+// 產品裡會影響藥物的成分。哪些藥要小心，寫在 docs/meds.js
 const HAS={k:['有維他命 K。吃可邁丁等抗凝血藥的人，先問醫師。','blood'],mineral:['有鈣、鎂或鋅。正在吃抗生素或甲狀腺藥的人，先問藥師要隔多久。','antibiotic'],natto:['有納豆激酶。吃抗凝血藥的人，先問醫師。','blood'],bromelain:['有鳳梨酵素。吃抗凝血藥或阿斯匹靈的人、快要開刀的人，先問醫師。','blood']};
 const P={};
 for(const c of C)c.p.forEach((p,i)=>{const d=D[p[3]];if(!d)return;const [brand,full,each,ing,other,allergy,x]=d;
@@ -116,6 +78,5 @@ function talkGroup(id){const c=cat(id),g=[...group(id)].sort((a,b)=>a.day-b.day)
  return `${c.n}，三種比一比。假設一天吃一份，${a.name}最便宜，一天大約${yuan(a)}元。${b.name}最貴，一天大約${yuan(b)}元。貴不代表比較有效。${k[3]}想看哪一種，就按它的名字。`}
 function talkProduct(id){const p=P[id],w=warn(p).filter(x=>x.bad||x.med||p.tip===x.t).slice(0,2).map(x=>x.t).join('');
  return `${p.brand}，${p.full}。一天大約${yuan(p)}元，一次吃${p.each.replace(/（.*）/,'')}。${w}這是食品，不是藥。有在吃藥的人，先問藥師。`}
-function talkMeds(id){const m=MEDS.find(x=>x.id===id);return m?`有在吃${m.n}的人，請注意。`+m.r.map(([l,x,t])=>`${x.n??cat(x.c).n}，${LEVEL[l]}。${t}`).join('')+'不要自己停藥。':'有在吃藥嗎？按一下您吃的那一種，看哪些保健食品要小心。不確定自己吃什麼藥，把藥袋拿給藥師看。'}
-globalThis.SHOP={P,KEY,MEDS,LEVEL,SRC,num,cat,group,yuan,warn,talkGroup,talkProduct,talkMeds};
+globalThis.SHOP={P,KEY,num,cat,group,yuan,warn,talkGroup,talkProduct};
 }
