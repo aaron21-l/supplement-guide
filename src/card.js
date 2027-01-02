@@ -11,7 +11,8 @@ const cut = (t, n) => { const c = [...String(t ?? '').trim()]; return c.length >
 const text = (t, n, size = 18, more = {}) => cut(t, n) ? [{ type: 'text', text: cut(t, n), wrap: true, scaling: true, size: size + 'px', lineSpacing: '5px', color: INK, ...more }] : [];
 const box = (contents, more = {}) => ({ type: 'box', layout: 'vertical', contents, ...more });
 // 用 box 當按鈕，字放大時會換行，不會被截掉
-const button = (label, uri, look) => box(text(label, 60, 17, { weight: 'bold', align: 'center', color: LOOK[look][1] }), { flex: 1, backgroundColor: LOOK[look][0], cornerRadius: '10px', paddingAll: '9px', action: { type: 'uri', label: cut(label, 20), uri } });
+// to 是網址，或 LINE 的按鈕動作
+const button = (label, to, look) => box(text(label, 60, 17, { weight: 'bold', align: 'center', color: LOOK[look][1] }), { flex: 1, backgroundColor: LOOK[look][0], cornerRadius: '10px', paddingAll: '9px', action: typeof to === 'string' ? { type: 'uri', label: cut(label, 20), uri: to } : to });
 const bubble = (tone, title, body) => ({
   type: 'bubble', size: 'giga',
   header: box(title, { backgroundColor: TONE[tone].bg, paddingAll: '12px', paddingStart: '14px' }),
@@ -33,34 +34,35 @@ function tall(c, w) {
 export const height = b => Math.round(tall(b.header, 280) + tall(b.body, 280));
 
 // 固定說明（歡迎、群組介紹、提醒）：第一段是標題；紅黃燈各放一格底色；後面的說明字小一點
-const prose = (t, [main, small] = [18, 16], hint) => {
+const prose = (t, [main, small] = [18, 16], hint, buttons = []) => {
   const [title, ...rest] = t.trim().split(/\n{2,}/);
   let fine = false;
   const body = rest.flatMap((p, i) => {
     if (LIGHT[[...p][0]]) { fine = true; return p.split('\n').map(l => box(text(l, 60, main, { weight: 'bold' }), { backgroundColor: LIGHT[[...l][0]] ?? '#FFFFFF', cornerRadius: '8px', paddingAll: '6px', paddingStart: '10px', margin: '6px' })); }
     return text(p, 400, fine || i > 1 ? small : main, i ? { margin: '10px' } : {});
   });
-  return bubble('chat', text(title, 60, main + 2, { weight: 'bold', color: TONE.chat.fg }), [...body, ...text(hint, 60, 16, { weight: 'bold', align: 'center', color: '#1F5C3A', margin: '10px' })]);
+  return bubble('chat', text(title, 60, main + 2, { weight: 'bold', color: TONE.chat.fg }), [...body, ...text(hint, 60, 16, { weight: 'bold', align: 'center', color: '#1F5C3A', margin: '10px' }), ...buttons.map(b => ({ ...button(...b), margin: '10px' }))]);
 };
-export const notice = t => flex(t, prose(t));
+export const notice = (t, buttons) => flex(t, prose(t, undefined, '', buttons));
 // 中文在第一張，英文在第二張。LINE 會把兩張拉成一樣高，所以兩張的長度要接近
 export const greeting = ([zh, en], [toEn, toZh]) => flex(zh + '\n\n' + en, { type: 'carousel', contents: [prose(zh, [18, 16], toEn), prose(en, [16, 15], toZh)] });
 
-// 判斷結果。w 是固定文字（中文或英文），about 是群組裡原本那則訊息
-export function answer(a, w, { links, share, about, short }) {
+// 判斷結果。w 是固定文字（中文或英文），about 是群組裡原本那則訊息，heard 是從錄音聽到的話
+export function answer(a, w, { links, share, shop, about, heard, short }) {
   const c = TONE[a.level].fg, [name, sub] = w.card[a.level], chat = a.level === 'chat';
   const long = w.latin ? 2.2 : 1; // 英文同樣的意思，字元數大約是中文的兩倍
+  const note = heard ? w.heard(cut(heard, 36 * long)) : about && w.about(cut(about, 11));
   const build = (nr, ns, nt) => bubble(a.level,
     [...text(name, 60, sub ? 24 : 20, { weight: 'bold', color: c }), ...text(sub, 80, 18, { weight: 'bold', color: c })],
     [
-      ...text(about && w.about(cut(about, 11)), 60, 15, { color: '#5A5A5A', margin: '0px' }),
-      ...text(a.text || sub || name, nt * long, 18, { weight: chat ? 'regular' : 'bold', margin: about ? '4px' : '0px' }),
+      ...text(note, 100, 15, { color: '#5A5A5A', margin: '0px' }),
+      ...text(a.text || sub || name, nt * long, 18, { weight: chat ? 'regular' : 'bold', margin: note ? '4px' : '0px' }),
       ...(a.reasons ?? []).slice(0, nr).flatMap(x => [...text(x.quote && w.q(cut(x.quote, 14 * long)).replace(/[:：]\s*$/, ''), 80, 16, { weight: 'bold', color: '#8E1B1B', margin: '10px' }), ...text(x.why, 40 * long, 18, { margin: '0px' })]),
       ...(a.steps ?? []).filter(x => cut(x, 1)).slice(0, ns).flatMap((x, i) => [...(i ? [] : text(w.next, 60, 18, { weight: 'bold', color: '#1F5C3A', margin: '12px' })), ...text('・' + x, 30 * long, 18, { margin: '2px' })]),
       ...text(a.basic && w.basic, 100 * long, 15, { color: '#5A5A5A', margin: '10px' }),
       ...links.slice(0, 1).map(l => ({ ...button(l.label, l.uri, 'plain'), margin: '12px' })),
-      ...(a.level === 'danger' || share ? [{ type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [
-        ...(a.level === 'danger' ? [button(w.call, 'tel:165', 'red')] : []), ...(share ? [button(w.send, share, 'green')] : []),
+      ...(a.level === 'danger' || share || shop ? [{ type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [
+        ...(a.level === 'danger' ? [button(w.call, 'tel:165', 'red')] : []), ...(share ? [button(w.send, share, 'green')] : []), ...(shop ? [button(w.shop, shop, 'green')] : []),
       ] }] : []),
     ]);
   // 太長時先少列一個下一步，再少列一個理由，最後才縮短結論。按鈕一定留著
