@@ -21,6 +21,11 @@ binding = "ASSETS" # 機器人用它讀選單圖片
 tag = "v1"
 new_sqlite_classes = ["Stats"]
 
+# 「我在吃的藥」：每個同意的人一個小盒子，只記藥的種類。這一段也不要刪
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Meds"]
+
 # 每 30 分鐘檢查一次網站、LINE 和 AI
 [triggers]
 crons = ["*/30 * * * *"]

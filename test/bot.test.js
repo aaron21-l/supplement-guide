@@ -114,15 +114,15 @@ async function setup(box, e = {}) {
 }
 test('menu: opening the status page installs it once, replaces an old version and leaves other menus alone', async () => {
   const box = { n: 2, now: 'm1', menus: [{ richMenuId: 'm1', name: '四格選單 old' }, { richMenuId: 'm2', name: '別人的' }] };
-  let x = await setup(box); assert.match(x.t, /✅ 四格選單已經裝好/); assert.equal(box.now, 'm3'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm3']);
-  const a = box.menus[1].areas; assert.deepEqual(a.map(s => s.action.label), ['網站', '語音輸入', '查看附近藥局', '撥打165']); assert.equal(a[1].action.inputOption, 'openVoice'); assert.equal(a[3].action.uri, 'tel:165'); assert.deepEqual(a.map(s => [s.bounds.x, s.bounds.y]), [[0, 0], [1250, 0], [0, 450], [1250, 450]]);
-  x = await setup(box); assert.ok(x.log.every(l => l.startsWith('GET'))); assert.match(x.t, /✅ 四格選單/);
+  let x = await setup(box); assert.match(x.t, /✅ 選單已經裝好/); assert.equal(box.now, 'm3'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm3']);
+  const a = box.menus[1].areas; assert.deepEqual(a.map(s => s.action.label), ['我在吃的藥', '網站', '語音輸入', '查看附近藥局', '撥打165']); assert.equal(a[0].action.data, 'meds'); assert.equal(a[2].action.inputOption, 'openVoice'); assert.equal(a[4].action.uri, 'tel:165'); assert.deepEqual(a.map(s => Object.values(s.bounds)), [[0, 0, 2500, 400], [0, 400, 1250, 400], [1250, 400, 1250, 400], [0, 800, 1250, 400], [1250, 800, 1250, 400]]);
+  x = await setup(box); assert.ok(x.log.every(l => l.startsWith('GET'))); assert.match(x.t, /✅ 選單/);
   await setup(box, { image: 'new picture' }); assert.equal(box.now, 'm4'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm4']);
 });
 test('menu: failures are shown, leave the old menu working and clean up', async () => {
   const box = { n: 1, now: 'm1', menus: [{ richMenuId: 'm1', name: '四格選單 old' }] };
-  assert.match((await setup(box, { noimage: true })).t, /❌ 四格選單還沒裝好：LINE 不接受選單圖片 400/); assert.deepEqual([box.now, box.menus.length], ['m1', 1]);
-  assert.match((await setup(box, { nolist: true })).t, /❌ 四格選單/); assert.equal(box.menus.length, 1);
-  const x = await setup(box, { hook: 'https://other.test/webhook' }); assert.equal(x.log.length, 0); assert.doesNotMatch(x.t, /四格選單/);
+  assert.match((await setup(box, { noimage: true })).t, /❌ 選單還沒裝好：LINE 不接受選單圖片 400/); assert.deepEqual([box.now, box.menus.length], ['m1', 1]);
+  assert.match((await setup(box, { nolist: true })).t, /❌ 選單/); assert.equal(box.menus.length, 1);
+  const x = await setup(box, { hook: 'https://other.test/webhook' }); assert.equal(x.log.length, 0); assert.doesNotMatch(x.t, /選單/);
 });
-test('menu picture meets the limits of LINE', async () => { const { readFileSync } = await import('node:fs'); const b = readFileSync(new URL('../docs/menu.png', import.meta.url)); assert.ok(b.length < 1e6); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [2500, 900]); });
+test('menu picture meets the limits of LINE', async () => { const { readFileSync } = await import('node:fs'); const b = readFileSync(new URL('../docs/menu.png', import.meta.url)); assert.ok(b.length < 1e6); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [2500, 1200]); });

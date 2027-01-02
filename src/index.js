@@ -5,13 +5,15 @@ import '../docs/data.js';
 import '../docs/tai.js';
 import '../docs/ads.js';
 import { alert, LIST } from './alerts.js';
-import { answer, greeting, notice, record } from './card.js';
+import { answer, greeting, notice, record, spoken } from './card.js';
+import { ask as box, match, meds, PRIVATE, samples as mine, typed } from './meds.js';
 import { install } from './menu.js';
 import { add, admin, check, hit } from './admin.js';
 export { Stats } from './admin.js';
+export { Meds } from './meds.js';
 
 const { SYS, LK, V, ALL, M, basic } = globalThis.DATA;
-const TAI = globalThis.TAI ?? {}, ADS = globalThis.ADS;
+const TAI = globalThis.TAI ?? {}, ADS = globalThis.ADS, { LEVEL } = globalThis.MED;
 // LINE 內建的瀏覽器在部分手機上不能唸國語，所以請 LINE 改用手機的瀏覽器打開
 const link = (site, k) => `${site}?openExternalBrowser=1#${k}`;
 const SCHEMA_LEVELS = { danger: 1, caution: 1, ok: 1, chat: 1 };
@@ -30,6 +32,12 @@ const EN = {
   reg: { note: r => `On the government register${r.old ? ' (expired)' : ''}${inside(r, 'en') ? `: ${inside(r, 'en')}` : ''}. Being registered does not mean it works.`, text: c => `Its main ingredient: ${EN.LK[c.id]}. Ask a pharmacist whether you need it.`, steps: ['Ask a pharmacist first'] },
   unknown: { text: "I don't know this product, so I can't say if it works.", steps: ['Send a photo of the ingredients label', 'Ask a pharmacist'], like: x => `Similar names on the register: ${x.join(', ')}` },
   near: n => `${n} older or similar-name ad penalties are on record. Check if it is the same product.`,
+  meds: {
+    title: { no: '💊 Do not take together', gap: '💊 Take at different times', ask: '💊 Ask a pharmacist first' }, sub: m => `You take ${m.mineEn.join(', ')}`,
+    row: h => `${h.maybe ? 'If it contains ' : ''}${EN.LK[h.id]}: ${{ no: 'do not combine', gap: 'keep hours apart', ask: 'ask first' }[h.level]}`, text: () => '', more: x => x.length ? `Plus ${x.length} more. Ask a pharmacist.` : '',
+    keep: 'Keep taking your medicine. Do not stop it yourself.', line: m => `You take ${m.mineEn.join(', ')}. ${EN.LK[m.hits[0].id]}: ${{ no: 'do not combine', gap: 'keep hours apart', ask: 'ask a pharmacist first' }[m.hits[0].level]}.`,
+    say: { lost: 'I could not open your medicine list this time. Ask a pharmacist.', blind: 'I cannot compare this with your medicines. Ask a pharmacist.', none: 'Nothing found against your saved medicines. That does not mean it is safe. Ask a pharmacist.', other: 'You take other medicines. Ask a pharmacist first.' },
+  },
 };
 const ZH = {
   LV: { danger: '🔴 紅燈：' + V.danger, caution: '🟡 黃燈：' + V.caution, ok: '⚪ ' + V.ok }, LK,
@@ -44,6 +52,19 @@ const ZH = {
   reg: { note: r => `政府登記的「${[...r.name].slice(0, 20).join('')}」${r.old ? '（登記已過期）' : ''}${inside(r, 'n') ? `，主要成分：${inside(r, 'n')}` : ''}。${r.src === 'h' && r.claim ? `核准的功效：${r.claim}。` : ''}有登記不代表有效。`, text: c => `主要成分是${c.n}。${c.one}`, steps: ['有在吃藥，先問藥師'] },
   unknown: { text: '我不認識這個產品，不能說它有沒有用。', steps: ['拍包裝背面的成分，傳給我', '拿去藥局問藥師'], like: x => `名稱很像的登記產品：${x.join('、')}。請告訴我完整的名稱。` },
   near: n => `另外，名稱很像或比較久以前的處罰紀錄，有 ${n} 筆。請比對是不是同一個。`,
+  // 「我在吃的藥」的提醒：結論和說明都來自 docs/meds.js
+  meds: {
+    title: { no: '💊 ' + LEVEL.no, gap: '💊 ' + LEVEL.gap, ask: '💊 先問藥師' }, sub: m => `您在吃${m.mine.join('、')}`,
+    row: h => `${h.maybe ? '如果有' : ''}${h.name}：${LEVEL[h.level]}`, text: h => h.text, more: x => x.length ? `還有${x.slice(0, 4).map(h => h.name).join('、')}，也要先問藥師。` : '',
+    keep: '藥照常吃，不要自己停。', line: m => `您在吃${m.mine.join('、')}。${m.hits[0].name}${LEVEL[m.hits[0].level]}，藥照常吃。`,
+    say: {
+      hint: '有在吃藥嗎？按選單的「我在吃的藥」，我幫您對照。',
+      lost: '現在打不開您記的藥，這次沒有對照。先問藥師。',
+      blind: '不知道裡面有什麼，沒辦法對照您在吃的藥。先問藥師。',
+      none: '沒有查到和您在吃的藥有關的提醒，不代表可以一起吃，先問藥師。',
+      other: '您還有吃別的藥，買之前先問藥師。',
+    },
+  },
 };
 const inside = (r, k) => [...r.ids.map(id => ALL.find(c => c.id === id)?.[k] ?? (k === 'en' ? EN.LK[id] : '')), ...(k === 'n' ? r.more : [])].filter(Boolean).slice(0, 4).join(k === 'n' ? '、' : ', ') + (r.etc || r.ids.length + r.more.length > 4 ? (k === 'n' ? '等' : ' and more') : '');
 const words = a => a.lang && a.lang !== 'zh' ? EN : ZH;
@@ -75,7 +96,7 @@ const ears = env => ai(env) === 'gemini'; // 只有 Google 的 AI 能直接聽�
 // 每張卡片要在一個手機畫面內看完，改文字時請跑 npm test 檢查高度
 const hello = env => [`🔍 保健食品照妖鏡
 
-您好！看到保健食品廣告，先別急著買。${ears(env) ? '傳文字、截圖或語音給我' : '傳文字或截圖給我'}，我幫您看有沒有誇大或詐騙。
+您好！看到保健食品廣告，別急著買。${ears(env) ? '傳文字、截圖或語音' : '傳文字或截圖'}，我幫您看有沒有誇大或詐騙。
 
 🔴 紅燈：先不要買
 🟡 黃燈：先查清楚
@@ -83,7 +104,7 @@ const hello = env => [`🔍 保健食品照妖鏡
 
 請先遮住姓名、電話和帳號。${WHERE[ai(env)][0]}
 
-我不能代替醫師或藥師。懷疑被騙，請撥 165。`, `🔍 Supplement Ad Checker
+有吃藥，請按「我在吃的藥」。我不能代替醫師或藥師。懷疑被騙，請撥 165。`, `🔍 Supplement Ad Checker
 
 Hi! Seen a supplement ad? Don't buy it yet. ${ears(env) ? 'Send me text, a picture or your voice.' : 'Send me the text or a screenshot.'}
 
@@ -132,7 +153,7 @@ const join = env => `🔍 保健食品照妖鏡
 
 想問我，請打「照妖鏡」加上問題。圖片請點我的頭像，單獨傳給我。
 
-群組訊息會先由程式比對關鍵字。${ai(env) ? '像廣告、或叫我的那一則，' : ''}${WHERE[ai(env)][0]}我們不保存聊天內容。叫我時，也請不要寫個人資料。
+群組訊息會先由程式比對關鍵字。${ai(env) ? '像廣告、或叫我的那一則，' : ''}${WHERE[ai(env)][0]}我們不保存聊天內容，也不會說出誰在吃什麼藥。叫我時，也請不要寫個人資料。
 
 不需要我時，把我移出群組就好。這是學生專題，不能代替醫師或藥師。`;
 const CALL = /小幫手|照妖鏡/; // 兩個叫法都可以
@@ -175,7 +196,7 @@ export default {
     // 先回 200 給 LINE，再處理訊息；Cloudflare 最多再給 30 秒
     for (const e of JSON.parse(raw).events ?? []) {
       const mine = { ...env, seen: [] };
-      ctx.waitUntil(handle(e, mine).catch(x => { mine.seen.push('send:fail'); console.error('event failed', x?.message); }).then(() => add(ctx, mine.seen)));
+      ctx.waitUntil(handle(e, mine, ctx).catch(x => { mine.seen.push('send:fail'); console.error('event failed', x?.message); }).then(() => add(ctx, mine.seen)));
     }
     return new Response('ok');
   },
@@ -270,8 +291,9 @@ async function status(env) {
   ]);
   // 請 LINE 檢查每一種卡片的格式（只檢查，不會傳給任何人）
   const why = '食品不能說可以治病', ad = { reasons: [{ quote: '兩週根治', why }, { quote: '今天匯款', why }], steps: ['先不要付錢', '問家人'], links: ['lutein', 'claims'] };
-  const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why }), card({ ...ad, level: 'chat', text: why, record: { name: '測試', date: '20260101', who: '測試', n: 1, q: '測試' } }, env.SITE, { share: env.SITE }), card({ ...ad, level: 'chat', text: why, alert: { ...warned(LIST[0].name) } }, env.SITE, { share: env.SITE })] : [];
-  const fine = (await Promise.all([samples.slice(0, 4), samples.slice(4)].map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
+  const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why }), card({ ...ad, level: 'chat', text: why, record: { name: '測試', date: '20260101', who: '測試', n: 1, q: '測試' } }, env.SITE, { share: env.SITE }), card({ ...ad, level: 'chat', text: why, alert: { ...warned(LIST[0].name) } }, env.SITE, { share: env.SITE }),
+    ...mine(env.SITE), card({ ...ad, level: 'chat', text: why, links: ['curcumin'], meds: match({}, { ids: ['blood'] }, '薑黃') }, env.SITE)] : [];
+  const fine = (await Promise.all([0, 5, 10].map(i => samples.slice(i, i + 5)).map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
   const want = env.SITE + 'webhook', ready = me && hook?.active && hook.endpoint === want;
   const reg = await registry(env);
   const menu = ready && await install(env, ask, line); // 只有 LINE 真的接到這個網址時才裝選單，預覽版不會動到
@@ -287,7 +309,7 @@ async function status(env) {
       : `${name} 不能用（代碼 ${code}），請重新複製一次。`)
     + li(db, db ? `違規廣告資料讀得到，整理到${ADS.when(db.until)}。另外有 ${LIST.length} 個政府警告過的產品。${reg ? `政府登記的產品有 ${reg.total.toLocaleString()} 個，可以用名稱查成分。` : '產品登記資料讀不到，暫時不能用名稱查成分。'}` : '違規廣告資料讀不到，骷髏頭暫時不會出現。')
     + (me ? li(fine, fine ? '大字卡片的格式通過 LINE 檢查。' : '大字卡片的格式沒有通過 LINE 檢查，會改傳一般文字。') : '')
-    + (ready ? li(!menu, menu ? `四格選單還沒裝好：${safe(menu)}。請過幾分鐘再打開這一頁。` : '四格選單已經裝好，手機的一對一聊天看得到。') : '')
+    + (ready ? li(!menu, menu ? `選單還沒裝好：${safe(menu)}。請過幾分鐘再打開這一頁。` : '選單已經裝好，手機的一對一聊天看得到。') : '')
     + '</ul>');
 }
 
@@ -303,22 +325,30 @@ const line = (env, path, body) => fetch('https://api.line.me/v2/bot/' + path, {
   body: JSON.stringify(body),
 });
 
-async function handle(e, env) {
+async function handle(e, env, ctx) {
+  if (e.type === 'unfollow' && e.source?.userId) return void await box(ctx, env, e.source.userId, 'wipe'); // 封鎖或刪除好友時，一起刪掉記的藥
   if (!e.replyToken || e.deliveryContext?.isRedelivery) return;
   if (e.source?.type === 'group' || e.source?.type === 'room') return group(e, env);
   if (e.source?.type !== 'user') return;
   const m = e.message;
   if (e.type === 'follow') env.seen.push('line:follow');
   if (e.type === 'follow') return reply(e, env, [greeting(hello(env), HINT)], hello(env).join('\n\n——————————\n\n'));
-  if (e.type === 'postback') return pressed(e, env);
+  const user = e.source.userId, show = async data => { const c = await meds(data, ctx, env, user); if (c) await reply(e, env, [c], spoken(c)); };
+  if (e.type === 'postback') return /^meds(:|$)/.test(e.postback?.data) ? show(e.postback.data) : pressed(e, env);
   if (e.type !== 'message') return;
   const say = t => reply(e, env, [notice(t)], t);
   if (!['text', 'image'].includes(m.type) && !(m.type === 'audio' && ears(env))) return say(CANT(env));
   if (m.type === 'audio' && m.duration > MAX * 1000) return say(LONG);
+  const ours = m.type === 'text' && typed(m.text);
+  if (ours) return show(ours);
   env.seen.push('line:' + m.type);
-  await line(env, 'chat/loading/start', { chatId: e.source.userId, loadingSeconds: 30 }).catch(() => {});
-  const a = await explain(await checked(await judge({ ...m, userId: e.source.userId }, env), m.text ?? '', env), m.text ?? '', env);
+  await line(env, 'chat/loading/start', { chatId: user, loadingSeconds: 30 }).catch(() => {});
+  const list = box(ctx, env, user); // 這個人記的藥。只在這裡和判讀結果對照，不會交給 AI
+  let a = await explain(await checked(await judge({ ...m, userId: user }, env), m.text ?? '', env), m.text ?? '', env);
   env.seen.push(lamp(a));
+  const found = match(a, await list, m.text ?? '');
+  if (found) a = { ...a, [found.hits ? 'meds' : 'aside']: found };
+  if (found?.hits) env.seen.push('meds:hit');
   await reply(e, env, [card(a, env.SITE, { share: family(a, env.SITE), shop: shop(a), heard: a.heard }), ...voice(a, env.SITE)], format(a, env.SITE));
 }
 
@@ -340,8 +370,8 @@ const shop = a => {
 };
 
 // 文字都放進大字卡片。萬一 LINE 不收這張卡片，改傳一般文字，至少要有回答
-// 卡片下面的小字：登記的成分、名稱很像的產品、名稱很像的處罰紀錄
-const notes = a => { const w = words(a); return [a.reg && w.reg.note(a.reg), a.like?.length && w.unknown.like(a.like), a.near && w.near(a.near)].filter(Boolean).join('\n'); };
+// 卡片下面的小字：吃的藥（最重要，放最前面）、登記的成分、名稱很像的產品、名稱很像的處罰紀錄
+const notes = a => { const w = words(a); return [a.aside && w.meds.say[a.aside.say], a.reg && w.reg.note(a.reg), a.like?.length && w.unknown.like(a.like), a.near && w.near(a.near)].filter(Boolean).join('\n'); };
 const pages = a => [...new Set(a.links ?? [])].filter(k => Object.hasOwn(LK, k));
 const card = (a, site, more) => a.alert ? record(a, words(a), { url: a.alert.url, ...more }) : a.record ? record(a, words(a), { url: link(site, 'ads=' + encodeURIComponent(a.record.q)), ...more }) : answer(a, words(a), { near: notes(a), links: pages(a).filter(k => k !== 'pharmacy' || !(more?.shop || a.level === 'danger')).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
 async function reply(e, env, messages, plain) {
@@ -365,6 +395,7 @@ async function group(e, env) {
   let text = m.text;
   for (const x of me) text = text.slice(0, x.index) + text.slice(x.index + x.length);
   if (called) text = text.replace(/[@＠]?(保健食品)?(小幫手|照妖鏡)[\s，,、:：!！]*/g, ' ').trim();
+  if (called && typed(text)) return reply(e, env, [PRIVATE], spoken(PRIVATE)); // 在群組裡不說誰在吃什麼藥
   if (called && !text && !m.quotedMessageId) return reply(e, env, [notice(CALLED)], CALLED);
   let a = await checked(await judge({ ...m, text }, env, called ? 'called' : 'watch'), text, env);
   if (!called && !a.record && !a.alert && a.level !== 'danger' && !(a.level === 'caution' && !a.basic)) return; // AI 無法使用時，只有很明顯的才提醒
@@ -490,9 +521,9 @@ async function judge(m, env, mode) {
 function format(a, site, short) {
   const [nr, ns, nl] = short ? [1, 1, 1] : [4, 3, 3];
   const w = words(a), t = w.record;
-  if (a.alert) { const r = a.alert, t = w.alert; return [t.title(r), t.sub(r), t.name(r.name), t.when(r), t.fair(r), a.text, t.more + '\n' + r.url].filter(Boolean).join('\n\n'); }
-  if (a.record) return [t.title, t.sub, t.name(a.record.name), t.when(a.record), t.fair, a.text, t.more + '\n' + link(site, 'ads=' + encodeURIComponent(a.record.q))].filter(Boolean).join('\n\n');
-  const p = [w.LV[a.level], a.heard && w.heard(a.heard), a.text, notes(a)];
+  if (a.alert) { const r = a.alert, t = w.alert; return [t.title(r), t.sub(r), t.name(r.name), t.when(r), t.fair(r), a.meds && w.meds.line(a.meds), a.text, t.more + '\n' + r.url].filter(Boolean).join('\n\n'); }
+  if (a.record) return [t.title, t.sub, t.name(a.record.name), t.when(a.record), t.fair, a.meds && w.meds.line(a.meds), a.text, t.more + '\n' + link(site, 'ads=' + encodeURIComponent(a.record.q))].filter(Boolean).join('\n\n');
+  const d = a.meds, p = [d && [w.meds.sub(d), ...d.hits.slice(0, 3).map(h => `・${w.meds.row(h)}${w.meds.text(h) && '。' + w.meds.text(h)}`), w.meds.keep].join('\n'), w.LV[a.level], a.heard && w.heard(a.heard), a.text, notes(a)];
   if (a.reasons?.length) p.push(w.why + '\n' + a.reasons.slice(0, nr).map(x => `・${x.quote ? w.q(x.quote) : ''}${x.why}`).join('\n'));
   if (a.steps?.length) p.push(w.next + '\n' + a.steps.slice(0, ns).map(x => '・' + x).join('\n'));
   const links = pages(a).slice(0, nl);
