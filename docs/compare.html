@@ -58,7 +58,7 @@ function productPage(id){const p=P[id],c=cat(p.c);
 <dl class="facts"><div><dt>一天大約</dt><dd>${yuan(p)} 元</dd></div><div><dt>整瓶</dt><dd>${num(p.price)} 元</dd></div><div><dt>一次吃</dt><dd>${p.each.replace(/（.*）/,'')}</dd></div></dl>
 <p>一天吃一份，整瓶可以吃 ${p.servings} 天。${p.us?'這是美國官網的參考價，多半只寄美國。在台灣買，價格會不一樣。':''}</p></div></section>
 <section class="band"><div class="in"><h2>買之前要注意</h2><ul class="warn" id="w">${warn(p).map(w=>`<li${w.bad?' class="bad"':''}>${w.t}${w.s?'<br>'+src(w.s):''}${w.med?`<br><a href="#${w.med}">看哪些藥要小心</a>`:''}</li>`).join('')}</ul>
-<p><a class="btn" href="index.html#ads=${encodeURIComponent(p.name)}">查這個產品的廣告有沒有被罰過</a></p><h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
+<p><a class="btn" href="index.html#ads=${encodeURIComponent(p.name)}">查政府有沒有警告或罰過這個產品</a></p><h3>這些人也要小心</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
 <section class="band alt"><div class="in"><h2>有沒有用？</h2><p><b>${c.one}</b></p><p>${p.mark?`來源網站列出的健康食品字號是「${p.mark}」。有字號，代表政府審查過它的那一項功效，但它還是不是藥。`:'來源網站沒有列出健康食品字號，所以把它當成一般食品。一般食品不能說有保健功效。'}</p><a class="btn" href="index.html#${p.c}">看${c.n}的說明</a></div></section>
 <section class="band"><div class="in"><h2>一份裡面有什麼？</h2><ul class="ing">${p.ing.map(([n,a])=>`<li><span>${n}</span><b>${a}</b></li>`).join('')}</ul>${p.other?`<p class="small">其他材料：${p.other}。</p>`:''}</div></section>
 <section class="band alt"><div class="in"><h2>和同類比，貴不貴？</h2>${bars(group(p.c),id)}</div></section>
