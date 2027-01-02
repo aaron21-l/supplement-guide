@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import '../docs/data.js'; import '../docs/guide.js';
+import '../docs/more.js'; import '../docs/data.js'; import '../docs/guide.js';
 const { find } = globalThis.GUIDE;
 const go = (t, id) => assert.deepEqual(find([].concat(t)), { type: 'go', id }, String(t));
 test('voice: every category is found by its own name', () => { for (const c of globalThis.DATA.C) go(c.n, c.id); });

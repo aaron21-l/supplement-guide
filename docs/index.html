@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>保健食品白話站</title>
-<meta name="description" content="魚油、葉黃素、紅麴等 12 類保健食品，用白話說明有沒有用、誰要小心、一天多少錢。可以聽國語或台語解說。">
+<meta name="description" content="魚油、葉黃素、蜂王乳等各種保健食品，用白話說明有沒有用、誰要小心、一天多少錢。可以聽國語或台語解說。">
 <meta property="og:title" content="保健食品白話站"><meta property="og:description" content="有沒有用、誰要小心，用白話說給您聽。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <script src="look.js"></script>
@@ -21,10 +21,13 @@ button,.btn,#tiles a{box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 38%,var(--b
 .hero{background:var(--hero);color:var(--heroink)}.hero a.btn{background:var(--act);border-color:var(--act);color:var(--actink)}
 #tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
 #tiles a{background:var(--tile);color:var(--tileink);border:2px solid var(--tline);text-decoration:none;border-radius:14px;min-height:84px;display:flex;align-items:center;justify-content:center;font-size:calc(clamp(20px,2.8vw,28px)*var(--k));font-weight:900;text-align:center;padding:6px}
+#tf{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:20px}#tf label{flex:1 0 100%;font-weight:700;margin-bottom:-6px}#tf input{flex:1 1 180px;font:inherit;font-size:calc(24px*var(--k));min-height:64px;padding:8px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}#tf button,#tn .btn{min-height:64px;font-size:calc(24px*var(--k));background:var(--act);color:var(--actink);border-color:var(--act);margin:0 0 2px}
+.hero h2{font-size:calc(26px*var(--k));margin-top:24px}.hero #tiles{margin:14px 0}#tn:empty{display:none}#tn p{font-size:calc(22px*var(--k))}#tn .btn{margin-bottom:12px}
+#groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 24px}#groups button{min-height:64px;padding:6px;border-color:var(--tline);background:transparent;color:var(--heroink);font-size:calc(22px*var(--k))}#groups [aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
 #tiles a[aria-current=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
 .one{font-size:calc(clamp(26px,3.6vw,38px)*var(--k));font-weight:900;line-height:1.4;max-width:24em;margin:18px 0}
 .tag{font-weight:700;color:var(--soft)}
-.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:32px}
+.vs.two{grid-template-columns:repeat(2,minmax(0,1fr))}.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:32px}
 ul{padding-left:1.1em;margin:.5em 0}li{margin-bottom:8px}
 .pr:first-of-type{margin-top:10px}.pr{padding:12px 0;border-top:1px solid var(--line)}.pr b{font-size:calc(24px*var(--k))}.track{background:var(--panel);height:20px;border-radius:4px;overflow:hidden;margin:4px 0}.track i{display:block;height:100%;background:var(--bar)}
 .ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border-radius:14px;overflow:hidden}.ba>div{padding:20px;background:var(--panel)}.ba>div+div{background:var(--hi);color:var(--hiink)}.ba p{margin:6px 0 0}.ba>div:first-child p{font-size:calc(18px*var(--k))}.ba>div+div p{font-size:calc(24px*var(--k));font-weight:900}
@@ -38,24 +41,26 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 .act{background:var(--act);color:var(--actink);border-color:var(--act)}
 .map{background:var(--act);color:var(--actink);border-color:var(--act);min-height:84px;width:100%;gap:12px;font-size:calc(26px*var(--k));font-weight:900}.map svg{flex:none;width:1.5em;height:1.5em}
 .dial{background:var(--num);border-color:var(--num);color:var(--call);min-height:64px;font-size:calc(24px*var(--k))}
-@media(max-width:780px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tiles a{min-height:66px}.vs,.cols,.ba{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:780px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tiles a{min-height:66px}#groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#groups button,#tiles a{word-break:keep-all;overflow-wrap:anywhere}#tq::placeholder{font-size:.8em}.vs,.vs.two,.cols,.ba{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){[data-size="2"] #tiles,[data-size="3"] #tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-look=dark] .call{border-block:2px solid}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <section id="look" aria-label="調整畫面"></section>
-<section class="band hero" id="all"><div class="in"><h1>您想買哪一種？先聽一句實話</h1><p>按一下名字，看有沒有用。不想找，就按畫面最下面的按鈕，用說的。</p>
-<nav id="tiles" aria-label="保健食品種類"></nav>
+<section class="band hero" id="all"><div class="in"><h1>您想買哪一種？先聽一句實話</h1>
+<form id="tf" role="search"><label for="tq">打上名字找</label><input id="tq" type="search" maxlength="40" placeholder="例如：蜂王乳" autocomplete="off" enterkeyhint="search"><button>找</button></form>
+<h2 id="tw" aria-live="polite"></h2><nav id="tiles" aria-label="保健食品種類"></nav><div id="tn"></div>
+<h2 class="gh">廣告說可以顧哪裡？</h2><p>按一下，看那一類有哪些。這是廣告常說的，不代表真的有效。</p><div id="groups" role="group" aria-label="用途分類"></div>
 <div class="row"><a class="btn" href="/line">收到廣告？傳給照妖鏡看</a></div></div></section>
 <section class="band" id="card"><div class="in" id="c" aria-live="polite"></div></section>
 <section class="band alt"><div class="in"><h2>買之前，先看這兩件事</h2><button type="button" class="hear" data-talk="claims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px">
 <div id="claims"><h3>說能治病，就先停下來</h3><ul><li>「治好」「降血糖」「不用開刀」</li><li>「不用再吃藥」</li><li>「今天最後一天」「先匯款」</li></ul><p>食品不能說可以預防、改善或治療疾病。<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=L0040140">法規第 5 條</a></p></div>
 <div id="label"><h3>有標章，也不是藥</h3><p>通過審查的「健康食品」會有小綠人標章和許可證字號，只能說核准的那項功效。沒有標章的是一般食品。</p><p>健康食品也不能治病。<a href="https://www.cna.com.tw/news/ahel/202507030182.aspx">食藥署說明（中央社）</a></p></div></div></div></section>
-<section class="band" id="ads"><div class="in"><h2>☠️ 政府警告過嗎？</h2><p>打上品牌和產品名稱，查政府的紀錄。會查兩種：產品本身有問題的，還有廣告被罰過的。</p>
+<section class="band" id="ads"><div class="in"><h2>查一個產品</h2><p>打上品牌和產品名稱，查政府的紀錄：有沒有被警告過 ☠️、廣告有沒有被罰過，還有登記了什麼成分。</p>
 <form id="af"><label for="aq">產品名稱</label><input id="aq" type="search" maxlength="60" placeholder="例如：某某牌葉黃素" autocomplete="off" enterkeyhint="search"><button class="act">幫我查</button></form>
 <div id="ar" aria-live="polite"></div>
 <div class="row"><button type="button" class="hear" data-talk="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><a class="btn" href="https://pmds.fda.gov.tw/illegalad/" target="_blank" rel="noopener">到食藥署網站自己查</a></div>
-<p class="small">「產品有問題」抄自<a href="https://dep.mohw.gov.tw/docmap/lp-3190-108-1-20.html">衛福部</a>、<a href="https://www.drugoffice.gov.hk/eps/do/tc/consumer/safety_alerts_and_medical_recalls/index.html">香港衞生署</a>和<a href="https://www.fda.gov/drugs/medication-health-fraud/medication-health-fraud-notifications">美國 FDA</a> 的公告，不是全部。「廣告被罰」來自食藥署的開放資料，再加上<a href="https://health.gov.taipei/News.aspx?n=13A23138C06A3532&amp;sms=8E7386D329C4B210">台北市</a>和桃園市衛生局的公告<span id="au"></span>。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。</p></div></section>
+<p class="small">「產品有問題」抄自<a href="https://dep.mohw.gov.tw/docmap/lp-3190-108-1-20.html">衛福部</a>、<a href="https://www.drugoffice.gov.hk/eps/do/tc/consumer/safety_alerts_and_medical_recalls/index.html">香港衞生署</a>和<a href="https://www.fda.gov/drugs/medication-health-fraud/medication-health-fraud-notifications">美國 FDA</a> 的公告，不是全部。「廣告被罰」來自食藥署的開放資料，再加上<a href="https://health.gov.taipei/News.aspx?n=13A23138C06A3532&amp;sms=8E7386D329C4B210">台北市</a>和桃園市衛生局的公告<span id="au"></span>。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。成分來自食藥署的開放資料：<a href="https://data.gov.tw/dataset/6951">健康食品</a>、<a href="https://data.gov.tw/dataset/9047">進口錠狀膠囊食品</a>和<a href="https://data.gov.tw/dataset/9046">國產維生素類食品</a>，2027 年 1 月 2 日下載。國產的飲品、粉包和一般膠囊不用登記，所以查不到很正常。</p></div></section>
 <section class="band alt" id="pharmacy"><div class="in"><h2>想買，先去藥局問藥師</h2><button type="button" class="hear" data-talk="pharmacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px">
 <div><a class="btn map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%81%A5%E4%BF%9D%E7%89%B9%E7%B4%84%E8%97%A5%E5%B1%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22z"/><path d="M12 6.3v6.8M8.6 9.7h6.8" stroke-width="2.6"/></svg>用地圖找附近藥局</a><p>手機問能不能用您的位置，請按「允許」。位置只給 Google 地圖用，我們看不到。</p></div>
 <div><ul><li>出門前先打電話，問有沒有賣、有沒有開。</li><li>帶著平常吃的藥或藥袋，問能不能一起吃。</li><li>不要匯款給不認識的人。</li><li>藥局有賣，不代表一定有效。</li></ul></div></div></div></section>
@@ -65,20 +70,35 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 <p>白話說明由學生專題整理，不能取代醫師或藥師。</p></div></section>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <dialog id="play" aria-labelledby="ph"><h2 id="ph"></h2><div class="row" role="group" aria-label="語言"><button type="button" data-lang="zh">國語</button><button type="button" data-lang="tai">台語</button></div><div class="row"><button type="button" id="pt"></button><button type="button" id="pc">關閉</button><button type="button" id="pg">找別的</button></div><p id="pm" role="status"></p><p id="px"></p></dialog>
-<script src="data.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="tai.js"></script>
+<script src="more.js"></script><script src="data.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="tai.js"></script>
 <script>{
-const $=i=>document.getElementById(i),{C,TALK}=DATA,TAI=globalThis.TAI||{};
+const $=i=>document.getElementById(i),{C,ALL,GROUPS,TALK,seek}=DATA,TAI=globalThis.TAI||{};
 let cur='fish-oil',tts=null;
 const HEAR=id=>`<button type="button" class="hear" data-talk="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button>`;
 const day=p=>p[1]/p[2],esc=s=>s.replace(/"/g,'&quot;');
-function draw(){const c=C.find(x=>x.id===cur),max=Math.max(...c.p.map(day));
- $('tiles').innerHTML=C.map(x=>`<a href="#${x.id}" aria-current="${x.id===cur}">${x.n}</a>`).join('');
+// 上面的清單：平常是常見的 12 種，按分類或打字找的時候換成找到的
+let what='常見的 12 種',shown=C,grp=-1;
+function tiles(t=what,list=shown,g=-1){what=t;shown=list;grp=g;$('tw').textContent=t;$('tiles').innerHTML=list.map(x=>`<a href="#${x.id}" aria-current="${x.id===cur}">${x.n}</a>`).join('');$('tn').innerHTML='';
+ $('groups').innerHTML=GROUPS.map(([n],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===g}">${n}</button>`).join('')}
+function search(){const q=$('tq').value.trim(),f=q?seek(q):C;if(!q)return tiles('常見的 12 種',C),f;
+ tiles(f.length?`找到 ${f.length} 種`:`這裡還沒有「${q}」`,f);
+ if(!f.length){$('tn').innerHTML='<p>它可能是產品名稱。可以查政府登記了什麼成分、有沒有被警告過。</p><button type="button" class="btn" id="tp">查這個產品</button> <a class="btn" href="/line">拍包裝背面的成分，傳給照妖鏡</a>'}return f}
+$('tq').oninput=search;
+$('tf').onsubmit=e=>{e.preventDefault();$('tq').blur();const f=search();if($('tq').value.trim()&&f.length===1)PAGE.go(f[0].id)};
+$('tn').onclick=e=>{if(e.target.id==='tp'){location.hash='ads='+encodeURIComponent($('tq').value.trim())}};
+$('groups').onclick=e=>{const i=e.target.dataset.i;if(!i)return;$('tq').value='';const[n,ids]=GROUPS[i];+i===grp?tiles('常見的 12 種',C):tiles(`「${n}」這一類，有 ${ids.length} 種`,ids.map(k=>ALL.find(c=>c.id===k)),+i);$('tw').scrollIntoView()};
+function draw(){const c=ALL.find(x=>x.id===cur);tiles(what,shown,grp);if(!c.p)return more(c);const max=Math.max(...c.p.map(day));
  $('c').innerHTML=`<h2>${c.n}</h2><p class="one">${c.one}</p>
 <div class="row">${HEAR(c.id)}<button id="ask">給藥師看的卡片</button><a class="btn" href="#pharmacy">查看附近藥局</a></div>
 <div class="vs"><div><h3>有沒有用？</h3><p class="tag">${c.level}</p><p>${c.ev}</p><p class="small">來源：${c.src.map(s=>`<a href="${s.u}">${s.n}</a>`).join('、')}</p></div>
 <div><h3>誰要小心？</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul><p><a class="btn" href="compare.html#drugs">有在吃藥？先看這裡</a></p></div>
 <div><h3>一天多少錢？</h3>${[...c.p].sort((a,b)=>day(a)-day(b)).map(p=>`<div class="pr"><a href="compare.html#${p[3]}">${p[0]}</a>${SHOP.P[p[3]]?.mark?'　<span class="small">有健康食品字號</span>':''}<div class="track"><i style="width:${day(p)/max*100}%"></i></div><b>約 ${Math.round(day(p))} 元</b>　<span class="small">整瓶 ${p[1].toLocaleString()} 元</span></div>`).join('')}<p>貴不代表比較有效。</p><p><a class="btn act" href="compare.html#${c.id}">3 種產品比一比</a></p></div></div>
 <div class="ba"><div>瓶子上常這樣寫（示範）<p>${c.label}</p></div><div>白話就是<p>${c.one}</p></div></div>`}
+// 還沒有做產品比較的種類：只有說明，沒有價格
+function more(c){$('c').innerHTML=`<h2>${c.n}</h2>${c.a?`<p class="tag">也叫：${c.a}</p>`:''}<p class="one">${c.one}</p>
+<div class="row">${HEAR(c.id)}<button id="ask">給藥師看的卡片</button><a class="btn" href="#pharmacy">查看附近藥局</a></div>
+<div class="vs two"><div><h3>有沒有用？</h3><p class="tag">${c.level}</p><p>${c.ev}</p><p class="small">來源：${c.src.map(s=>`<a href="${s.u}">${s.n}</a>`).join('、')}</p></div>
+<div><h3>誰要小心？</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul><p><a class="btn" href="#ads">已經有想買的產品？先查一下</a></p></div></div>`}
 // 語音解說：國語用現成語音，台語播 audio/ 裡的 MP3
 const box=new Audio();let au=null,now='',lang='zh',turn=0,on=false;
 try{if(localStorage.getItem('supp-lang')==='tai')lang='tai'}catch{}
@@ -93,16 +113,16 @@ async function play(){hush();const n=turn;if(!has(lang))return face('這個裝�
   if(n===turn){on=false;face()}
  }catch(x){if(n!==turn)return;on=false;if(x?.code==='not_granted')tts=null;face(x?.code==='viewer_stopped'?'':'聲音播不出來，請再按一次，或看下面的文字。')}}
 function talk(id){now=id;try{if(localStorage.getItem('supp-lang')==='tai')lang='tai'}catch{}if(!has(lang))lang=has('zh')?'zh':'tai';
- $('ph').textContent=C.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
+ $('ph').textContent=ALL.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-talk]');if(b)talk(b.dataset.talk)});
 $('play').onclick=e=>{const l=e.target.dataset.lang;if(l){lang=l;try{localStorage.setItem('supp-lang',l)}catch{}play()}
  else if(e.target.id==='pt'){if(on){hush();face()}else play()}
  else if(e.target.id==='pg'){$('play').close();PAGE.ask()}
  else if(e.target.id==='pc'||e.target===$('play'))$('play').close()};
 $('play').onclose=hush;
-$('c').onclick=e=>{const c=C.find(x=>x.id===cur);if(e.target.id==='ask'){$('dlg').innerHTML=`<h2 id="dh">請問藥師</h2><p>我想買「${c.n}」。</p><ul><li>我現在吃的藥，可以一起吃嗎？</li><li>我真的需要吃嗎？</li><li>要吃多少？吃多久？</li></ul><p>請一起帶著平常吃的藥，或藥袋。</p><button id="x">關閉</button>`;$('dlg').showModal()}};
+$('c').onclick=e=>{const c=ALL.find(x=>x.id===cur);if(e.target.id==='ask'){$('dlg').innerHTML=`<h2 id="dh">請問藥師</h2><p>我想買「${c.n}」。</p><ul><li>我現在吃的藥，可以一起吃嗎？</li><li>我真的需要吃嗎？</li><li>要吃多少？吃多久？</li></ul><p>請一起帶著平常吃的藥，或藥袋。</p><button id="x">關閉</button>`;$('dlg').showModal()}};
 $('dlg').onclick=e=>{if(e.target.id==='x'||e.target===$('dlg'))$('dlg').close()};
-function go(){const h=location.hash.slice(1);if(h.startsWith('ads=')){try{$('aq').value=decodeURIComponent(h.slice(4)).slice(0,60)}catch{}look();$('ads').scrollIntoView()}else if(C.some(c=>c.id===h)){cur=h;draw();$('card').scrollIntoView()}else if(h)$(h)?.scrollIntoView()}
+function go(){const h=location.hash.slice(1);if(h.startsWith('ads=')){try{$('aq').value=decodeURIComponent(h.slice(4)).slice(0,60)}catch{}look();$('ads').scrollIntoView()}else if(ALL.some(c=>c.id===h)){cur=h;draw();$('card').scrollIntoView()}else if(h)$(h)?.scrollIntoView()}
 // 查政府處罰過的廣告。資料在伺服器上比對，這裡只顯示結果
 const txt=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),li=r=>`<li><b>${txt(r.name)}</b><span class="d">${ADS.when(r.date)}，${txt(r.who)}${r.n>1?`，一共 ${r.n} 筆`:''}</span></li>`;
 let asked=0;
@@ -110,17 +130,20 @@ async function look(){const q=$('aq').value.trim(),n=++asked,put=h=>{if(n===aske
  try{const r=await fetch('/ads?ask',{method:'POST',body:q});if(!r.ok)throw 0;x=await r.json()}catch{return put('<div><h3>現在查不到資料</h3><p>請過幾分鐘再試，或按下面的按鈕，到食藥署網站查。</p></div>')}
  if(n===asked&&x.until)$('au').textContent=`，整理到${ADS.when(x.until)}`;
  const near=x.near.length?`<div><h3>名稱很像，或比較久以前的</h3><p>請比對是不是同一個產品。</p><ul>${x.near.slice(0,x.same.length?5:10).map(li).join('')}</ul></div>`:'';
+ // 登記的成分：只說明是什麼，不代表有效
+ const g=x.reg,own=g?ALL.filter(c=>g.ids.includes(c.id)).sort((a,b)=>g.ids.indexOf(a.id)-g.ids.indexOf(b.id)):[],reg=g?`<div><h3>政府登記的成分</h3><p><b>${txt(g.name)}</b></p>${own.length?`<ul>${own.slice(0,3).map(c=>`<li><a href="#${c.id}"><b>${c.n}</b></a>：${c.one}</li>`).join('')}</ul>`:''}${own.length>3||g.more.length?`<p>還有：${[...own.slice(3).map(c=>`<a href="#${c.id}">${c.n}</a>`),...g.more.map(txt)].join('、')}${g.etc?'等':''}</p>`:''}${g.src==='h'&&g.claim?`<p>有健康食品許可（小綠人標章），核准的功效是：${txt(g.claim)}。不是藥，不能治病。</p>`:''}<p>${g.old?'這個登記已經過期。':''}有登記，只是讓政府知道裡面有什麼，不代表有效。</p></div>`:x.like?.length?`<div><h3>登記名稱很像的產品</h3><p>請看瓶子上的全名，再查一次。</p><ul>${x.like.slice(0,5).map(n=>`<li>${txt(n)}</li>`).join('')}</ul></div>`:'';
  // 產品本身有問題，比廣告被罰嚴重，放在最前面
  const r=x.alert,bad=r?`<div class="bad"><h3>☠️ ${r.old?'政府警告過這個產品':'政府說：不要用'}</h3><p>產品本身有問題，不只是廣告。</p><ul><li><b>${txt(r.name)}</b><span class="d">${r.maybe?'可能含有':'驗出'}：${txt(r.what[0].join('、'))}。${ADS.when(r.date)}，${txt(r.who[0])}公布${r.old?'。公告比較久了，現在的產品可能不同':''}</span></li></ul><p>先不要用。已經在用的人，帶著包裝去問醫師或藥師怎麼停。</p><a class="btn" href="${txt(r.url)}" target="_blank" rel="noopener">看政府的公告</a></div>`:'';
- if(r&&!x.same.length)return put(bad+near);
- if(x.same.length)return put(bad+`<div class="bad"><h3>☠️ 廣告被政府罰過</h3><p>先不要買，查清楚再說。請看看是不是同一個產品。</p><ul>${x.same.slice(0,10).map(li).join('')}</ul></div>${near}`);
- put(`<div><h3>${x.vague?'請加上品牌名稱':near?'沒有完全一樣的':'沒有查到'}</h3><p>${x.vague?`只打「${txt(q)}」太廣了。看瓶子上的品牌，再加上去，例如「某某牌${txt(q).slice(0,10)}」。`:'沒有查到，不代表安全，也不代表有效。不確定就問藥師，或打 1919。'}</p></div>${near}`)}
+ if(r&&!x.same.length)return put(bad+near+reg);
+ if(x.same.length)return put(bad+`<div class="bad"><h3>☠️ 廣告被政府罰過</h3><p>先不要買，查清楚再說。請看看是不是同一個產品。</p><ul>${x.same.slice(0,10).map(li).join('')}</ul></div>${near}${reg}`);
+ if(g)return put(`<div><h3>沒有查到警告或處罰</h3><p>沒有查到，不代表安全，也不代表有效。</p></div>${reg}${near}`);
+ put(`<div><h3>${x.vague?'請加上品牌名稱':near?'沒有完全一樣的':'沒有查到'}</h3><p>${x.vague?`只打「${txt(q)}」太廣了。看瓶子上的品牌，再加上去，例如「某某牌${txt(q).slice(0,10)}」。`:'沒有查到，不代表安全，也不代表有效。不確定就問藥師，或打 1919。'}</p></div>${near}${reg}`)}
 $('af').onsubmit=e=>{e.preventDefault();$('aq').blur();look()};
 addEventListener('hashchange',go);draw();go();
 $('tiles').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash)$('card').scrollIntoView()});
 // 給語音帶路（guide.js）用的功能。say 一定會結束，有些手機念完不會通知
 async function say(t){hush();const n=turn;try{await Promise.race([tts?tts.speak(t,{rate:.9}):globalThis.speechSynthesis?web(t):0,new Promise(ok=>setTimeout(ok,2500+t.length*420))])}catch{}return n===turn}
-globalThis.PAGE={names:Object.fromEntries(C.map(c=>[c.id,c.n])),say,hush,talk,
+globalThis.PAGE={names:Object.fromEntries(ALL.map(c=>[c.id,c.n])),common:C.map(c=>c.id),say,hush,talk,
  go(id){if(location.hash==='#'+id)go();else location.hash=id},
  wake(){if(!box.src){box.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';box.muted=true;box.play().catch(()=>{})}}}; // iPhone 要先在按下時播過一次，之後才能自動播
 (async()=>{try{tts=await window.claude?.use('tts')||null;if(tts)draw()}catch{}})();

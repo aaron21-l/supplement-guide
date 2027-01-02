@@ -1,6 +1,6 @@
 // npm run voice   掃描 docs/audio/*.mp3，把每段長度寫進 docs/tai.js。換過台語 MP3 之後才需要執行。
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import '../docs/data.js';
+import '../docs/more.js'; import '../docs/data.js';
 const at = p => new URL('../docs/' + p, import.meta.url), { SAY } = globalThis.DATA;
 // 逐格讀 MP3，算出長度（毫秒）
 export function ms(b) {
