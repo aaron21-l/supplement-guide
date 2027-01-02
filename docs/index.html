@@ -107,7 +107,7 @@ function go(){const h=location.hash.slice(1);if(h.startsWith('ads=')){try{$('aq'
 const txt=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),li=r=>`<li><b>${txt(r.name)}</b><span class="d">${ADS.when(r.date)}，${txt(r.who)}${r.n>1?`，一共 ${r.n} 筆`:''}</span></li>`;
 let asked=0;
 async function look(){const q=$('aq').value.trim(),n=++asked,put=h=>{if(n===asked)$('ar').innerHTML=h};if(!q)return put('<div><h3>請先打上產品名稱</h3></div>');put('<div><h3>正在查，請等一下…</h3></div>');let x;
- try{const r=await fetch('/ads',{method:'POST',body:q});if(!r.ok)throw 0;x=await r.json()}catch{return put('<div><h3>現在查不到資料</h3><p>請過幾分鐘再試，或按下面的按鈕，到食藥署網站查。</p></div>')}
+ try{const r=await fetch('/ads?ask',{method:'POST',body:q});if(!r.ok)throw 0;x=await r.json()}catch{return put('<div><h3>現在查不到資料</h3><p>請過幾分鐘再試，或按下面的按鈕，到食藥署網站查。</p></div>')}
  if(n===asked&&x.until)$('au').textContent=`，整理到${ADS.when(x.until)}`;
  const near=x.near.length?`<div><h3>名稱很像，或比較久以前的</h3><p>請比對是不是同一個產品。</p><ul>${x.near.slice(0,x.same.length?5:10).map(li).join('')}</ul></div>`:'';
  if(x.same.length)return put(`<div class="bad"><h3>☠️ 廣告被政府罰過</h3><p>先不要買，查清楚再說。請看看是不是同一個產品。</p><ul>${x.same.slice(0,10).map(li).join('')}</ul></div>${near}`);

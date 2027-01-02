@@ -16,9 +16,19 @@ region = "aws:ap-northeast-1"
 directory = "./docs"
 binding = "ASSETS" # 機器人用它讀選單圖片
 
+# 監控後台的計數資料庫，部署時自動建立。這一段不要刪，刪了會清掉統計
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
+
+# 每 30 分鐘檢查一次網站、LINE 和 AI
+[triggers]
+crons = ["*/30 * * * *"]
+
 [observability]
 enabled = true
 
 # 金鑰不寫在這裡。請到 Cloudflare 的 Settings → Variables and Secrets 新增：
 # LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN，
 # 以及 GEMINI_API_KEY（Google 免費版）或 ANTHROPIC_API_KEY（Claude）擇一
+# 後台登入：ADMIN_USER、ADMIN_PASSWORD
