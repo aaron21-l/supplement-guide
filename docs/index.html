@@ -41,7 +41,9 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 .act{background:var(--act);color:var(--actink);border-color:var(--act)}
 .map{background:var(--act);color:var(--actink);border-color:var(--act);min-height:84px;width:100%;gap:12px;font-size:calc(26px*var(--k));font-weight:900}.map svg{flex:none;width:1.5em;height:1.5em}
 .dial{background:var(--num);border-color:var(--num);color:var(--call);min-height:64px;font-size:calc(24px*var(--k))}
-#src{columns:2;column-gap:40px;margin-top:24px}#src>div{break-inside:avoid;padding-bottom:22px}@media(max-width:780px){#src{columns:1}}#sources h4{font-size:calc(20px*var(--k));margin:18px 0 0}#sources summary{cursor:pointer;font-weight:700;min-height:48px;padding:8px 0;color:var(--link)}
+#src{columns:2;column-gap:40px;margin-top:24px}#src>div{break-inside:avoid;padding-bottom:22px}@media(max-width:780px){#src{columns:1}}
+#cf{display:grid;gap:12px;margin-top:20px;max-width:760px}#cf label{font-weight:700;margin-bottom:-4px}#cf textarea,#cf input{font:inherit;font-size:calc(22px*var(--k));width:100%;min-height:64px;padding:12px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}#cf button{min-height:64px;font-size:calc(24px*var(--k));justify-self:start;min-width:min(100%,220px)}#cf button:disabled{opacity:.6}#cf #cs{position:absolute;left:-9999px;width:1px}
+#cm>div{border-radius:16px;padding:20px;margin-top:16px;background:var(--hi);color:var(--hiink);max-width:760px}#sources h4{font-size:calc(20px*var(--k));margin:18px 0 0}#sources summary{cursor:pointer;font-weight:700;min-height:48px;padding:8px 0;color:var(--link)}
 @media(max-width:780px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tiles a{min-height:66px}#groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#groups button,#tiles a{word-break:keep-all;overflow-wrap:anywhere}#tq::placeholder{font-size:.8em}.vs,.vs.two,.cols,.ba{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){[data-size="2"] #tiles,[data-size="3"] #tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-look=dark] .call{border-block:2px solid}
@@ -61,13 +63,18 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 <form id="af"><label for="aq">產品名稱</label><input id="aq" type="search" maxlength="60" placeholder="例如：某某牌葉黃素" autocomplete="off" enterkeyhint="search"><button class="act">幫我查</button></form>
 <div id="ar" aria-live="polite"></div>
 <div class="row"><button type="button" class="hear" data-talk="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><a class="btn" href="https://pmds.fda.gov.tw/illegalad/" target="_blank" rel="noopener">到食藥署網站自己查</a></div>
-<p class="small">資料抄自食藥署、衛福部和各地衛生局公布的紀錄<span id="au"></span>，不是全部。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。<a href="#sources">看這些資料從哪裡來</a></p></div></section>
+<p class="small">資料抄自食藥署、衛福部和各地衛生局公布的紀錄<span id="au"></span>，不是全部。罰的是廣告，不代表產品違法或有毒。內容可能會更正，以政府網站為準。<a href="#sources">看這些資料從哪裡來</a>　<a href="#contact">對錯產品了？告訴我們</a></p></div></section>
 <section class="band alt" id="pharmacy"><div class="in"><h2>想買，先去藥局問藥師</h2><button type="button" class="hear" data-talk="pharmacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px">
 <div><a class="btn map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%81%A5%E4%BF%9D%E7%89%B9%E7%B4%84%E8%97%A5%E5%B1%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22z"/><path d="M12 6.3v6.8M8.6 9.7h6.8" stroke-width="2.6"/></svg>用地圖找附近藥局</a><p>手機問能不能用您的位置，請按「允許」。位置只給 Google 地圖用，我們看不到。</p></div>
 <div><ul><li>出門前先打電話，問有沒有賣、有沒有開。</li><li>帶著平常吃的藥或藥袋，問能不能一起吃。</li><li>不要匯款給不認識的人。</li><li>藥局有賣，不代表一定有效。</li></ul></div></div></div></section>
 <section class="band call" id="help"><div class="in"><h2>不確定，就先打電話</h2><button type="button" class="hear" data-talk="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px"><div><b>165</b><p><a class="btn dial" href="tel:165">按這裡，打 165</a></p><p>懷疑是詐騙，或已經匯錢。</p></div><div><b>1919</b><p><a class="btn dial" href="tel:1919">按這裡，打 1919</a></p><p>問食品問題，或檢舉誇大廣告。</p></div></div></div></section>
+<section class="band alt" id="contact"><div class="in"><h2>聯絡我們</h2><p>用得不順、看不懂、內容寫錯了，都請直接寫在這裡。</p><p>藥廠、平台或公家機關要請我們修正，也寫在這裡。請寫上單位名稱、哪一頁要改，還有可以佐證的網址。</p><button type="button" class="hear" data-talk="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button>
+<form id="cf"><label for="ct">遇到什麼問題？</label><textarea id="ct" maxlength="1000" rows="6" placeholder="例如：魚油那一頁的價格，和瓶子上寫的不一樣"></textarea>
+<label for="cr">想收到回覆，請留 Email 或電話。不留也可以。</label><input id="cr" maxlength="100" autocomplete="off">
+<input id="cs" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="act">送出</button></form><div id="cm" role="status"></div>
+<p class="small">我們會存下您寫的內容和聯絡方式，只用來處理這件事，90 天後刪掉。請不要寫身分證號碼，也不用寫您在吃什麼藥。<a href="privacy.html#report">看完整說明</a></p></div></section>
 <section class="band" id="sources"><div class="in"><h2>這些資料從哪裡來</h2><p>這個網站由學生整理。下面的單位公開了資料，但沒有參與製作，也沒有推薦這個網站。</p><button type="button" class="hear" data-talk="sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div id="src"></div>
-<p class="small">白話說明還沒有請醫師或藥師審過，不能取代醫師或藥師。產品只是舉例，不是推薦。每天花費是用價格除以份數，假設一天吃一份。</p><p class="small"><a href="privacy.html">我們會留下哪些資料</a></p></div></section>
+<p class="small">白話說明還沒有請醫師或藥師審過，不能取代醫師或藥師。產品只是舉例，不是推薦。每天花費是用價格除以份數，假設一天吃一份。</p><p class="small">資料有錯？<a href="#contact">請告訴我們</a>　<a href="privacy.html">我們會留下哪些資料</a></p></div></section>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <dialog id="play" aria-labelledby="ph"><h2 id="ph"></h2><div class="row" role="group" aria-label="語言"><button type="button" data-lang="zh">國語</button><button type="button" data-lang="tai">台語</button></div><div class="row"><button type="button" id="pt"></button><button type="button" id="pc">關閉</button><button type="button" id="pg">找別的</button></div><p id="pm" role="status"></p><p id="px"></p></dialog>
 <script src="more.js"></script><script src="data.js"></script><script src="meds.js"></script><script src="ads.js"></script><script src="products.js"></script><script src="sources.js"></script><script src="tai.js"></script>
@@ -114,7 +121,7 @@ async function play(){hush();const n=turn;if(!has(lang))return face('這個裝�
   if(n===turn){on=false;face()}
  }catch(x){if(n!==turn)return;on=false;if(x?.code==='not_granted')tts=null;face(x?.code==='viewer_stopped'?'':'聲音播不出來，請再按一次，或看下面的文字。')}}
 function talk(id){now=id;try{if(localStorage.getItem('supp-lang')==='tai')lang='tai'}catch{}if(!has(lang))lang=has('zh')?'zh':'tai';
- $('ph').textContent=ALL.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？',sources:'這些資料從哪裡來'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
+ $('ph').textContent=ALL.find(c=>c.id===now)?.n||{claims:'買之前，先看這兩件事',help:'不確定，就先打電話',pharmacy:'想買，先去藥局問藥師',ads:'政府警告過嗎？',sources:'這些資料從哪裡來',contact:'聯絡我們'}[now];$('px').textContent=TALK[now];if(!$('play').open)$('play').showModal();play()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-talk]');if(b)talk(b.dataset.talk)});
 $('play').onclick=e=>{const l=e.target.dataset.lang;if(l){lang=l;try{localStorage.setItem('supp-lang',l)}catch{}play()}
  else if(e.target.id==='pt'){if(on){hush();face()}else play()}
@@ -123,7 +130,7 @@ $('play').onclick=e=>{const l=e.target.dataset.lang;if(l){lang=l;try{localStorag
 $('play').onclose=hush;
 $('c').onclick=e=>{const c=ALL.find(x=>x.id===cur);if(e.target.id==='ask'){$('dlg').innerHTML=`<h2 id="dh">請問藥師</h2><p>我想買「${c.n}」。</p><ul><li>我現在吃的藥，可以一起吃嗎？</li><li>我真的需要吃嗎？</li><li>要吃多少？吃多久？</li></ul><p>請一起帶著平常吃的藥，或藥袋。</p><button id="x">關閉</button>`;$('dlg').showModal()}};
 $('dlg').onclick=e=>{if(e.target.id==='x'||e.target===$('dlg'))$('dlg').close()};
-function go(){const h=location.hash.slice(1);if(h.startsWith('ads=')){try{$('aq').value=decodeURIComponent(h.slice(4)).slice(0,60)}catch{}look();$('ads').scrollIntoView()}else if(ALL.some(c=>c.id===h)){cur=h;draw();$('card').scrollIntoView()}else if(h)$(h)?.scrollIntoView()}
+function go(){const h=location.hash.slice(1);if(h.startsWith('ads=')){try{$('aq').value=decodeURIComponent(h.slice(4)).slice(0,60)}catch{}look();$('ads').scrollIntoView()}else if(h.startsWith('contact=')){let p='';try{p=decodeURIComponent(h.slice(8)).slice(0,80)}catch{}if(p&&!$('ct').value.trim())$('ct').value=`關於「${p}」：\n`;$('contact').scrollIntoView()}else if(ALL.some(c=>c.id===h)){cur=h;draw();$('card').scrollIntoView()}else if(h)$(h)?.scrollIntoView()}
 // 查政府處罰過的廣告。資料在伺服器上比對，這裡只顯示結果
 const txt=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),li=r=>`<li><b>${txt(r.name)}</b><span class="d">${ADS.when(r.date)}，${txt(r.who)}${r.n>1?`，一共 ${r.n} 筆`:''}</span></li>`;
 let asked=0;
@@ -139,6 +146,13 @@ async function look(){const q=$('aq').value.trim(),n=++asked,put=h=>{if(n===aske
  if(x.same.length)return put(bad+`<div class="bad"><h3>☠️ 廣告被政府罰過</h3><p>先不要買，查清楚再說。請看看是不是同一個產品。</p><ul>${x.same.slice(0,10).map(li).join('')}</ul></div>${near}${reg}`);
  if(g)return put(`<div><h3>沒有查到警告或處罰</h3><p>沒有查到，不代表安全，也不代表有效。</p></div>${reg}${near}`);
  put(`<div><h3>${x.vague?'請加上品牌名稱':near?'沒有完全一樣的':'沒有查到'}</h3><p>${x.vague?`只打「${txt(q)}」太廣了。看瓶子上的品牌，再加上去，例如「某某牌${txt(q).slice(0,10)}」。`:'沒有查到，不代表安全，也不代表有效。不確定就問藥師，或打 1919。'}</p></div>${near}${reg}`)}
+// 聯絡我們：寫好直接送到後台。送不出去時，寫的字要留著
+const post=b=>fetch('/report',{method:'POST',body:JSON.stringify(b)}),told=(t,p,x='')=>$('cm').innerHTML=`<div><h3>${t}</h3><p>${p}</p>${x}</div>`;
+$('cf').onsubmit=async e=>{e.preventDefault();const b=$('cf').querySelector('button'),text=$('ct').value.trim();if(!text){told('還沒有寫字','請先在上面的格子裡，寫下遇到的問題。');return $('ct').focus()}
+ b.disabled=true;b.textContent='正在送出…';let r=0,x={};try{r=await post({text,reply:$('cr').value,site:$('cs').value});x=await r.json()}catch{}b.disabled=false;b.textContent='送出';
+ if(!r.ok)return r.status===429?told('今天收到太多了','您寫的字還在，請明天再送一次。懷疑被騙，請直接打 165。'):told('現在送不出去','您寫的字還在，請過幾分鐘再按一次「送出」。');
+ told('收到了，謝謝您',`我們會查，寫錯的就改。${$('cr').value.trim()?'':'您沒有留聯絡方式，所以我們沒辦法回覆。'}`,x.id?`<p>回報編號：<b>${txt(x.id)}</b>。之後想刪掉，再寫一次，告訴我們編號就好。</p><button type="button" id="cd" data-id="${txt(x.id)}">刪掉這筆</button>`:'');$('cf').reset();$('cm').scrollIntoView({block:'center'})};
+$('cm').onclick=async e=>{if(e.target.id!=='cd')return;let r;try{r=await post({drop:e.target.dataset.id})}catch{}if(r?.ok)told('已經刪掉了','您剛才送出的那一筆，我們這裡已經沒有了。');else e.target.textContent='刪不掉，請再按一次'};
 $('af').onsubmit=e=>{e.preventDefault();$('aq').blur();look()};
 addEventListener('hashchange',go);draw();go();
 $('tiles').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash)$('card').scrollIntoView()});

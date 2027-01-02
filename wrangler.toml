@@ -26,6 +26,11 @@ new_sqlite_classes = ["Stats"]
 tag = "v2"
 new_sqlite_classes = ["Meds"]
 
+# 「回報問題」和網站的「聯絡我們」。這一段也不要刪
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Reports"]
+
 # 每 30 分鐘檢查一次網站、LINE 和 AI
 [triggers]
 crons = ["*/30 * * * *"]

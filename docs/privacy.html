@@ -17,7 +17,7 @@ dl{margin:16px 0 0;display:grid;gap:12px}dl div{background:var(--bg);border:2px 
 </style></head><body>
 <section id="look" aria-label="調整畫面"></section>
 <main>
-<section class="band hero"><div class="in"><a class="back" href="index.html">← 回首頁</a><h1>我們會留下哪些資料</h1><p>只有您自己在 LINE 選的「我在吃的藥」，我們才會記住。您隨時可以刪掉。</p></div></section>
+<section class="band hero"><div class="in"><a class="back" href="index.html">← 回首頁</a><h1>我們會留下哪些資料</h1><p>我們只記住兩種東西：您自己選的「我在吃的藥」，還有您自己送出的回報。兩種都可以刪掉。</p></div></section>
 <section class="band alt"><div class="in"><h2>我在吃的藥</h2><p>您在 LINE 按了「同意」，我們才開始記。</p>
 <dl>
 <div><dt>誰在記</dt><dd>做這個小幫手的學生專題小組（PSBH 營隊第 25 組）。</dd></div>
@@ -32,11 +32,22 @@ dl{margin:16px 0 0;display:grid;gap:12px}dl div{background:var(--bg);border:2px 
 <li>改：打開以後按「更改」。</li>
 <li>刪：打「刪除我的資料」，再按「刪掉」，馬上就刪，不能復原。封鎖小幫手，也會刪掉。</li>
 <li>聊天室裡的舊卡片存在您的手機和 LINE 公司，我們刪不掉。請長按卡片，自己刪除。</li></ul></div></section>
-<section class="band alt"><div class="in"><h2>您傳給小幫手的訊息</h2><ul>
+<section class="band alt" id="report"><div class="in"><h2>您送出的回報</h2><p>在 LINE 按「回報問題」，或在網站的「聯絡我們」按「送出」，我們才會存下來。</p>
+<dl>
+<div><dt>誰在記</dt><dd>做這個網站的學生專題小組（PSBH 營隊第 25 組）。</dd></div>
+<div><dt>記什麼</dt><dd>您選的問題類型、您寫的字、送出的時間。在網站上留了 Email 或電話，也會記。不記您的 LINE 帳號。</dd></div>
+<div><dt>用來做什麼</dt><dd>找出哪裡寫錯、哪裡不好用，然後修正。有留聯絡方式的，用來回覆您。不做別的用途，不交給 AI，也不拿去賣。</dd></div>
+<div><dt>誰看得到</dt><dd>只有我們小組，登入後台才看得到。</dd></div>
+<div><dt>放在哪裡、放多久</dt><dd>放在 Cloudflare 公司的主機，可能在國外。超過 90 天就自動刪掉。</dd></div>
+<div><dt>怎麼刪</dt><dd>送出以後，按「刪掉這筆」。LINE 的那張卡片會一直留在聊天室，之後也能按。我們不知道是誰寫的，所以在 LINE 打「刪除我的資料」，刪不到回報。想看、想改或想刪掉以前寫的，請在「聯絡我們」寫上回報編號。</dd></div>
+<div><dt>擋掉亂送的</dt><dd>為了不讓人一直亂送，網路位址或 LINE 帳號會先變成看不出是誰的代碼，只放一天，和回報的內容對不起來。</dd></div>
+<div><dt>不寫可以嗎</dt><dd>可以。不回報、不留聯絡方式，其他功能都一樣能用。</dd></div>
+</dl><p>請不要寫身分證號碼、帳號，也不用寫您在吃什麼藥。</p></div></section>
+<section class="band"><div class="in"><h2>您傳給小幫手的訊息</h2><ul>
 <li>文字、圖片和錄音，會交給 AI 公司（Google 或 Anthropic）判斷。免費的 Google 服務可能拿內容去改進產品，也可能有人查看，所以請先遮住姓名、電話和帳號。</li>
-<li>我們不保存聊天內容。只數有幾則、亮了什麼燈。</li>
+<li>除了您自己送出的回報，我們不保存聊天內容。只數有幾則、亮了什麼燈。</li>
 <li>在群組裡，只有像廣告的、或有人叫「照妖鏡」的那一則，才會交給 AI。</li></ul></div></section>
-<section class="band"><div class="in"><h2>您看網頁的時候</h2><ul>
+<section class="band alt"><div class="in"><h2>您看網頁的時候</h2><ul>
 <li>我們只數哪一種保健食品被看了幾次，不記是誰看的。</li>
 <li>字的大小和顏色，只記在您自己的手機或電腦。</li>
 <li>用說的找資料時，聲音由手機或瀏覽器的語音服務（例如 Google、Apple）轉成文字，我們不錄音。</li>
