@@ -70,7 +70,7 @@ export function answer(a, w, { links, share, shop, about, heard, short, near }) 
   const c = TONE[a.level].fg, [name, sub] = w.card[a.level], chat = a.level === 'chat';
   const long = w.latin ? 2.2 : 1; // 英文同樣的意思，字元數大約是中文的兩倍
   const note = heard ? w.heard(cut(heard, 36 * long)) : about && w.about(cut(about, 11));
-  const build = (nr, ns, nt) => bubble(a.level,
+  const build = (nr, ns, nt, nn = 110) => bubble(a.level,
     [...text(name, 60, sub ? 24 : 20, { weight: 'bold', color: c }), ...text(sub, 80, 18, { weight: 'bold', color: c })],
     [
       ...text(note, 100, 15, { color: '#5A5A5A', margin: '0px' }),
@@ -78,14 +78,14 @@ export function answer(a, w, { links, share, shop, about, heard, short, near }) 
       ...(a.reasons ?? []).slice(0, nr).flatMap(x => [...text(x.quote && w.q(cut(x.quote, 14 * long)).replace(/[:：]\s*$/, ''), 80, 16, { weight: 'bold', color: '#8E1B1B', margin: '10px' }), ...text(x.why, 40 * long, 18, { margin: '0px' })]),
       ...(a.steps ?? []).filter(x => cut(x, 1)).slice(0, ns).flatMap((x, i) => [...(i ? [] : text(w.next, 60, 18, { weight: 'bold', color: '#1F5C3A', margin: '12px' })), ...text('・' + x, 30 * long, 18, { margin: '2px' })]),
       ...text(a.basic && w.basic, 100 * long, 15, { color: '#5A5A5A', margin: '10px' }),
-      ...text(near, 80 * long, 16, { color: '#5A5A5A', margin: '10px' }),
+      ...text(near, nn * long, 16, { color: '#5A5A5A', margin: '10px' }),
       ...links.slice(0, 1).map(l => ({ ...button(l.label, l.uri, 'plain'), margin: '12px' })),
       ...(a.level === 'danger' || share || shop ? [{ type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [
         ...(a.level === 'danger' ? [button(w.call, 'tel:165', 'red')] : []), ...(share ? [button(w.send, share, 'green')] : []), ...(shop ? [button(w.shop, shop, 'green')] : []),
       ] }] : []),
     ]);
   // 太長時先少列一個下一步，再少列一個理由，最後才縮短結論。按鈕一定留著
-  const tries = short ? [[1, 1, 60], [1, 0, 60], [0, 0, 60]] : [[2, 2, chat ? 140 : 70], [2, 1, chat ? 140 : 70], [1, 1, 70], [1, 0, 70], [0, 0, 70]];
+  const tries = short ? [[1, 1, 60], [1, 0, 60], [0, 0, 60], [0, 0, 60, 60]] : [[2, 2, chat ? 140 : 70], [2, 1, chat ? 140 : 70], [1, 1, 70], [1, 0, 70], [0, 1, 70, 90], [0, 0, 70, 90], [0, 0, 70, 50]];
   const cards = tries.map(t => build(...t));
   return flex([name, sub, a.text].filter(Boolean).join('\n'), cards.find(b => height(b) <= ROOM) ?? cards.at(-1));
 }

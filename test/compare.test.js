@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import '../docs/data.js'; import '../docs/products.js';
+import '../docs/more.js'; import '../docs/data.js'; import '../docs/products.js';
 const { C } = globalThis.DATA, { P, KEY, MEDS, LEVEL, SRC, warn, talkGroup, talkProduct, talkMeds } = globalThis.SHOP;
 const ids = C.flatMap(c => c.p.map(p => p[3]));
 test('compare: every product in the list has its own complete page', () => {

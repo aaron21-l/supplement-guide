@@ -27,6 +27,7 @@ function find(texts){
  }
  return{type:'none'};
 }
+for(const c of globalThis.DATA?.M??[])SAID[c.id]=c.k; // 其他種類照 more.js 的規則認
 globalThis.GUIDE={find};
 
 if(globalThis.document){
@@ -48,8 +49,8 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>';
 const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const P=globalThis.PAGE,SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
-const name=id=>P.names[id]||{help:'打電話求助',pharmacy:'查看附近藥局',ads:'查違規廣告',claims:'哪些廣告不能信',label:'怎麼看標章',all:'全部 12 種'}[id];
-const ITEMS=['help','pharmacy','ads','claims',...Object.keys(P.names)];
+const name=id=>P.names[id]||{help:'打電話求助',pharmacy:'查看附近藥局',ads:'查違規廣告',claims:'哪些廣告不能信',label:'怎麼看標章',all:'全部種類'}[id];
+const ITEMS=['help','pharmacy','ads','claims',...P.common]; // 一個一個念只念常見的，其他的用說的或打字找
 const bar=document.createElement('button');bar.type='button';bar.id='mic';
 const d=document.createElement('dialog');d.id='guide';d.setAttribute('aria-labelledby','gh');document.body.append(bar,d);
 let rec=null,miss=0,deaf=!SR,step=0,at=0,since=0;
@@ -85,7 +86,7 @@ function act(texts){
  if(f.type==='body')return choose('身體不舒服，請先看醫師',`身體不舒服，請先看醫師。這裡只說明保健食品，不是治病的藥。您要看的是${f.ids.map(name).join('，還是，')}嗎？是的話，請按一下。`,f.ids);
  lost('')}
 function choose(title,talk,ids,more=''){quiet();show(`<h2 id="gh">${title}</h2><p>${talk}</p><div class="list">${more}${ids.map(i=>`<button type="button" data-go="${i}">看「${name(i)}」</button>`).join('')}</div><div class="row">${deaf?'':'<button type="button" data-g="listen">再說一次</button>'}${SCAN}${CLOSE}</div>`);P.say(talk)}
-function go(id){shut();P.go(id);if(id==='all')P.say('這裡有十二種保健食品。按一下名字，就可以看說明。');else P.talk(id==='label'?'claims':id)}
+function go(id){shut();P.go(id);if(id==='all')P.say('這裡是常見的保健食品。按一下名字，就可以看說明。想找別的，可以打字，或按下面的分類。');else P.talk(id==='label'?'claims':id)}
 // 一個一個念，聽到想看的就按畫面。剛換下一個時按到，算前一個
 async function scan(first='我會一個一個念。聽到想看的，就按一下畫面。'){
  quiet();const n=step;at=0;since=0;

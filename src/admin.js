@@ -1,9 +1,9 @@
 // 監控後台 /admin。只記「發生幾次」，不記訊息內容、LINE 帳號或誰看了網頁。
 // 帳號密碼放在 Cloudflare 的 Secrets：ADMIN_USER、ADMIN_PASSWORD
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import '../docs/data.js';
+import '../docs/more.js'; import '../docs/data.js';
 
-const { C } = globalThis.DATA;
+const { ALL } = globalThis.DATA;
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const TRIES = 5, WAIT = 15 * 60e3; // 同一個網路 15 分鐘內最多輸入 5 次
 const STAY = 7 * DAY; // 登入後 7 天內不用再登入
@@ -49,7 +49,7 @@ export function hit(raw, req, ctx) {
   const url = new URL(req.url), [page, topic] = raw.slice(0, 60).split('#'), keys = [];
   if (req.headers.get('origin') !== url.origin) return new Response(null, { status: 403 });
   if (page === 'home' || page === 'compare') keys.push('web:' + page);
-  if (C.some(c => c.id === topic)) keys.push('topic:' + topic);
+  if (ALL.some(c => c.id === topic)) keys.push('topic:' + topic);
   ctx.waitUntil(Promise.resolve(add(ctx, keys)));
   return new Response(null, { status: 204 });
 }
@@ -135,7 +135,7 @@ function board({ counts, checks }, days) {
     return `<tr><th scope="row">${name}</th><td><span class="dot ${bad ? 'bad' : 'good'}" aria-hidden="true">${bad ? '✕' : '✓'}</span>${bad ? '異常' : '正常'}</td><td>${Math.floor(rate * 10) / 10}%</td></tr>`;
   }).join('');
   const broken = checks.filter(c => c.bad.length).slice(0, 8);
-  const topics = C.map(c => ({ name: safe(c.n), n: sum(['topic:' + c.id]) })).sort((a, b) => b.n - a.n).slice(0, 8).filter(r => r.n);
+  const topics = ALL.map(c => ({ name: safe(c.n), n: sum(['topic:' + c.id]) })).sort((a, b) => b.n - a.n).slice(0, 8).filter(r => r.n);
   return `<header><h1>保健食品照妖鏡 監控後台</h1><nav aria-label="時間範圍">${[7, 30, 90].map(d => `<a href="/admin?days=${d}"${d === days ? ' aria-current="page"' : ''}>近 ${d} 天</a>`).join('')}</nav><form method="post" action="/admin/logout"><button>登出</button></form></header>
 <section class="health"><div class="lead"><span class="dot big ${fine ? 'good' : 'bad'}" aria-hidden="true">${fine ? '✓' : '!'}</span><div><h2>${old ? '自動檢查停了' : fine ? '全部正常' : `${last.bad.length} 個項目異常`}</h2><p class="note">上次檢查 ${clock(last.t)}，每 30 分鐘自動檢查一次</p></div><form method="post" action="/admin/check"><button class="main">立刻檢查</button></form></div>
 <div class="two"><table class="state"><tr><th>項目</th><th>現在</th><th>近 7 天正常率</th></tr>${state}</table>

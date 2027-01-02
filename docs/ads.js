@@ -50,9 +50,20 @@ function find(db,name,strict){const n=norm(name),c=split(n),none={same:[],near:[
   const ok=f[2]>=db.since&&[...c.kind,...c.more].every(w=>has(pad,w))&&(c.kind.length>0||!r.kind.length&&r.line.every(w=>has(` ${n} `,w))&&r.own.every(w=>c.own.some(x=>x.includes(w))))&&(!strict||(c.kind.length>0||c.own.some(w=>w.length>3))&&tight(f[0]).includes(tight(n)));
   (ok?same:near).push(f)}
  return{same:same.map(row),near:near.map(row),own:c.own}}
+// 政府的產品登記（reg.txt）：這個產品登記了什麼成分。只用來說明，不會說它有效或安全
+// 回傳 same：名稱完全對得上，或只有一個產品符合；near：名稱很像的，要自己比對
+function loadReg(t){const i=t.indexOf('\n'),h=t.slice(0,i).split('\t');return{body:t.slice(i),date:h[1],total:+h[2]||0}}
+const item=f=>({name:f[1],src:f[2][0],old:f[2][1]==='-',ids:f[3]?f[3].split(','):[],more:f[4]?f[4].split('、'):[],etc:f[5]==='1',claim:f[6]||'',no:f[7]||''});
+function findReg(db,name){const n=norm(name),c=split(n),none={same:null,near:[]};if(!db||!n)return none;
+ const i=db.body.indexOf(`\n${n}\t`);if(i>=0)return{same:item(db.body.slice(i+1,db.body.indexOf('\n',i+1)).split('\t')),near:[]};
+ if(!c.own.length)return none;
+ const all=rows(db,[...c.own].sort(long)[0]);if(!all)return none;
+ const ok=all.filter(f=>[...c.own,...c.kind].every(w=>has(` ${f[0]} `,w))).sort((a,b)=>a[0].length-b[0].length);
+ const t=tight(n),hit=ok.filter(f=>{const x=tight(f[0]);return x.replace(CUT,'')===t.replace(CUT,'')&&split(f[0]).kind.join()===c.kind.join()});
+ return hit.length||ok.length===1&&c.kind.length?{same:item(hit[0]??ok[0]),near:[]}:{same:null,near:ok.slice(0,5).map(item)}}
 // 從一段話裡找可能的產品名稱（AI 沒有回答時用）
 const ASK=/請問|請幫我查|幫我查|查一下|我想買|想買|我買了|這個|那個|這款|可不可以|可以|能不能|有沒有|違規|是真的嗎|真的嗎|好不好|有用嗎|有效嗎|好嗎|吃嗎|安全嗎|嗎|呢|的廣告|廣告/g;
 const names=t=>[...new Set(String(t??'').split(/[\n。！？!?；;，,、：:「」『』【】\[\]（）()<>《》]+/).map(x=>x.replace(ASK,' ').trim()).filter(x=>x.length>1&&x.length<=40))].slice(0,8);
 const when=d=>{const m=/^(\d{4})(\d\d)(\d\d)$/.exec(d);return m?`民國 ${m[1]-1911} 年 ${+m[2]} 月${+m[3]?` ${+m[3]} 日`:''}`:''};
-globalThis.ADS={norm,split,load,find,names,when,stopWords,KINDS,PLAINS};
+globalThis.ADS={norm,split,load,find,loadReg,findReg,names,when,stopWords,KINDS,PLAINS};
 }

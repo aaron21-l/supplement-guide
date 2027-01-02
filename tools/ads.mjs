@@ -3,15 +3,8 @@
 // 藥品檔裡有一大半是「沒有執照的人在網路上賣藥」或「沒有登記的進口藥」，同名的藥可能是正常的（例如合利他命），所以只留廣告說錯話的
 import fs from 'node:fs';
 import '../docs/ads.js';
+import { csv } from './csv.mjs';
 const { norm, split, stopWords } = globalThis.ADS;
-function csv(t) { // 欄位裡可能有換行和逗號
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < t.length; i++) { const c = t[i];
-    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c; }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  const head = rows.shift(); return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i].trim()])));
-}
 const day = s => { const m = /^(\d+)\s+(\d+)\s+(\d{4})/.exec(s); return m && +m[3] > 2000 ? m[3] + m[1].padStart(2, '0') + m[2].padStart(2, '0') : ''; };
 const files = process.argv.slice(2); if (!files.length) throw new Error('請給 CSV 檔');
 const all = files.flatMap(f => csv(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')));
