@@ -115,7 +115,7 @@ async function setup(box, e = {}) {
 test('menu: opening the status page installs it once, replaces an old version and leaves other menus alone', async () => {
   const box = { n: 2, now: 'm1', menus: [{ richMenuId: 'm1', name: '四格選單 old' }, { richMenuId: 'm2', name: '別人的' }] };
   let x = await setup(box); assert.match(x.t, /✅ 選單已經裝好/); assert.equal(box.now, 'm3'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm3']);
-  const a = box.menus[1].areas; assert.deepEqual(a.map(s => s.action.label), ['我在吃的藥', '網站', '語音輸入', '查看附近藥局', '撥打165']); assert.equal(a[0].action.data, 'meds'); assert.equal(a[2].action.inputOption, 'openVoice'); assert.equal(a[4].action.uri, 'tel:165'); assert.deepEqual(a.map(s => Object.values(s.bounds)), [[0, 0, 2500, 400], [0, 400, 1250, 400], [1250, 400, 1250, 400], [0, 800, 1250, 400], [1250, 800, 1250, 400]]);
+  const a = box.menus[1].areas; assert.deepEqual(a.map(s => s.action.label), ['我在吃的藥', '網站', '語音輸入', '查看附近藥局', '撥打165', '回報問題']); assert.equal(a[0].action.data, 'meds'); assert.equal(a[2].action.inputOption, 'openVoice'); assert.equal(a[4].action.uri, 'tel:165'); assert.equal(a[5].action.data, 'report'); assert.deepEqual(a.map(s => Object.values(s.bounds)), [[0, 0, 1250, 400], [1250, 0, 1250, 400], [0, 400, 1250, 400], [1250, 400, 1250, 400], [0, 800, 1250, 400], [1250, 800, 1250, 400]]);
   x = await setup(box); assert.ok(x.log.every(l => l.startsWith('GET'))); assert.match(x.t, /✅ 選單/);
   await setup(box, { image: 'new picture' }); assert.equal(box.now, 'm4'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm4']);
 });

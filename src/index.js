@@ -9,8 +9,10 @@ import { answer, greeting, notice, record, spoken } from './card.js';
 import { ask as box, match, meds, PRIVATE, samples as mine, typed } from './meds.js';
 import { install } from './menu.js';
 import { add, admin, check, hit } from './admin.js';
+import { ALONE, receive, report, samples as forms, typed as reported } from './report.js';
 export { Stats } from './admin.js';
 export { Meds } from './meds.js';
+export { Reports } from './report.js';
 
 const { SYS, LK, V, ALL, M, basic } = globalThis.DATA;
 const TAI = globalThis.TAI ?? {}, ADS = globalThis.ADS, { LEVEL } = globalThis.MED;
@@ -187,6 +189,7 @@ export default {
     if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
     const raw = await req.text();
     if (url.pathname === '/hit') return hit(raw, req, ctx); // 網頁瀏覽次數
+    if (url.pathname === '/report') return receive(raw, req, env, ctx, hideId, keys => ctx.waitUntil(Promise.resolve(add(ctx, keys)))); // 網站的「聯絡我們」
     if (url.pathname === '/ads') { // 網頁上的「查違規廣告」。?ask 是有人自己搜尋，產品頁的自動比對不算
       const r = await lookup(raw, env);
       if (url.search === '?ask' && r.ok) { const x = await r.clone().json(); ctx.waitUntil(Promise.resolve(add(ctx, [x.alert || x.same.length ? 'ads:hit' : 'ads:none']))); }
@@ -292,8 +295,8 @@ async function status(env) {
   // 請 LINE 檢查每一種卡片的格式（只檢查，不會傳給任何人）
   const why = '食品不能說可以治病', ad = { reasons: [{ quote: '兩週根治', why }, { quote: '今天匯款', why }], steps: ['先不要付錢', '問家人'], links: ['lutein', 'claims'] };
   const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why }), card({ ...ad, level: 'chat', text: why, record: { name: '測試', date: '20260101', who: '測試', n: 1, q: '測試' } }, env.SITE, { share: env.SITE }), card({ ...ad, level: 'chat', text: why, alert: { ...warned(LIST[0].name) } }, env.SITE, { share: env.SITE }),
-    ...mine(env.SITE), card({ ...ad, level: 'chat', text: why, links: ['curcumin'], meds: match({}, { ids: ['blood'] }, '薑黃') }, env.SITE)] : [];
-  const fine = (await Promise.all([0, 5, 10].map(i => samples.slice(i, i + 5)).map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
+    ...mine(env.SITE), card({ ...ad, level: 'chat', text: why, links: ['curcumin'], meds: match({}, { ids: ['blood'] }, '薑黃') }, env.SITE), ...forms(env.SITE)] : [];
+  const fine = (await Promise.all([0, 5, 10, 15].map(i => samples.slice(i, i + 5)).map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
   const want = env.SITE + 'webhook', ready = me && hook?.active && hook.endpoint === want;
   const reg = await registry(env);
   const menu = ready && await install(env, ask, line); // 只有 LINE 真的接到這個網址時才裝選單，預覽版不會動到
@@ -334,13 +337,16 @@ async function handle(e, env, ctx) {
   if (e.type === 'follow') env.seen.push('line:follow');
   if (e.type === 'follow') return reply(e, env, [greeting(hello(env), HINT)], hello(env).join('\n\n——————————\n\n'));
   const user = e.source.userId, show = async data => { const c = await meds(data, ctx, env, user); if (c) await reply(e, env, [c], spoken(c)); };
-  if (e.type === 'postback') return /^meds(:|$)/.test(e.postback?.data) ? show(e.postback.data) : pressed(e, env);
+  const note = async (data, said) => { const c = await report(data, said, ctx, env, user); if (c) await reply(e, env, [c], spoken(c)); };
+  if (e.type === 'postback') return /^meds(:|$)/.test(e.postback?.data) ? show(e.postback.data) : /^report(:|$)/.test(e.postback?.data) ? note(e.postback.data) : pressed(e, env);
   if (e.type !== 'message') return;
   const say = t => reply(e, env, [notice(t)], t);
   if (!['text', 'image'].includes(m.type) && !(m.type === 'audio' && ears(env))) return say(CANT(env));
   if (m.type === 'audio' && m.duration > MAX * 1000) return say(LONG);
   const ours = m.type === 'text' && typed(m.text);
   if (ours) return show(ours);
+  const said = m.type === 'text' && reported(m.text); // 回報問題：存起來給小組看，不交給 AI
+  if (said) return note('', { ...said, ...(said.text && { text: hide(said.text) }) });
   env.seen.push('line:' + m.type);
   await line(env, 'chat/loading/start', { chatId: user, loadingSeconds: 30 }).catch(() => {});
   const list = box(ctx, env, user); // 這個人記的藥。只在這裡和判讀結果對照，不會交給 AI
@@ -396,6 +402,7 @@ async function group(e, env) {
   for (const x of me) text = text.slice(0, x.index) + text.slice(x.index + x.length);
   if (called) text = text.replace(/[@＠]?(保健食品)?(小幫手|照妖鏡)[\s，,、:：!！]*/g, ' ').trim();
   if (called && typed(text)) return reply(e, env, [PRIVATE], spoken(PRIVATE)); // 在群組裡不說誰在吃什麼藥
+  if (called && reported(text)) return reply(e, env, [ALONE], spoken(ALONE)); // 群組裡說的話不存
   if (called && !text && !m.quotedMessageId) return reply(e, env, [notice(CALLED)], CALLED);
   let a = await checked(await judge({ ...m, text }, env, called ? 'called' : 'watch'), text, env);
   if (!called && !a.record && !a.alert && a.level !== 'danger' && !(a.level === 'caution' && !a.basic)) return; // AI 無法使用時，只有很明顯的才提醒
@@ -469,9 +476,9 @@ async function gemini(content, env, mode) {
 }
 
 // 交給 AI 之前，先把文字裡的個資遮掉（圖片沒辦法自動遮）
-const hide = t => t
+const hideId = t => t.replace(/(?<![A-Za-z0-9])[A-Za-z][1289]\d{8}(?!\d)/g, '［身分證］');
+const hide = t => hideId(t)
   .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '［信箱］')
-  .replace(/(?<![A-Za-z0-9])[A-Za-z][1289]\d{8}(?!\d)/g, '［身分證］')
   .replace(/(?<!\d)(\+886[\s-]?|0)9\d{2}[\s-]?\d{3}[\s-]?\d{3}(?!\d)/g, '［手機］')
   .replace(/(?<![\d/=\w])\d(?:[\s-]?\d){9,18}(?![\d\w])/g, '［號碼］');
 
