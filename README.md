@@ -9,6 +9,7 @@
 | `src/index.js` | LINE 機器人 |
 | `src/admin.js` | 監控後台 `/admin`：登入、計數、健康檢查 |
 | `src/menu.js`、`docs/menu.png` | LINE 聊天室下面的四格選單 |
+| `src/alerts.js` | 政府警告過「產品本身有問題」的名單 |
 | `docs/ads.txt`、`docs/ads.js` | 被政府處罰過的廣告，和比對名稱的規則 |
 | `tools/ads.mjs` | 把食藥署的資料檔整理成 `docs/ads.txt` |
 | `test/` | 機器人的自動測試 |
@@ -60,14 +61,32 @@
 - 檢查程式和網站放在同一個地方，所以整個 Cloudflare 都壞掉時，這裡不會通知。
 - 計數存在 Cloudflare 的 Durable Object，免費方案每天可以寫入 10 萬筆。
 
-## 黑色骷髏頭：廣告被政府罰過
-資料是食藥署的開放資料「[違規食品廣告](https://data.gov.tw/dataset/6949)」和「[違規藥品廣告](https://data.gov.tw/dataset/14196)」（政府資料開放授權條款第 1 版）。官方查詢網站是 https://pmds.fda.gov.tw/illegalad/ 。
+## 黑色骷髏頭：政府警告過的產品
+分成兩種，卡片的說法不一樣。同一個產品兩種都有時，先說比較嚴重的第一種。
+
+| | 產品本身有問題 | 廣告被罰過 |
+|---|---|---|
+| 卡片標題 | 政府說：不要用 | 廣告被政府罰過 |
+| 意思 | 驗出偷摻藥物，或鉛、汞太多 | 廣告誇大，產品不一定有毒 |
+| 資料 | `src/alerts.js`，人工抄自政府公告，約 220 個 | `docs/ads.txt`，約 2 萬個名稱 |
+
+### 產品本身有問題
+來源是[衛福部](https://www.mohw.gov.tw/)和[中醫藥司焦點新聞](https://dep.mohw.gov.tw/docmap/lp-3190-108-1-20.html)、[香港衞生署新聞公報](https://www.drugoffice.gov.hk/eps/do/tc/consumer/safety_alerts_and_medical_recalls/index.html)、[美國 FDA](https://www.fda.gov/drugs/medication-health-fraud/medication-health-fraud-notifications)。2027/1/2 讀取，**不是全部，也不會自動更新**。
+
+- 名稱要連品牌一起出現才算。「清肺抑火片」不會被標，「長城牌清肺抑火片」才會。
+- 太普通、會冤枉別人的名稱沒有放進來，例如「葉黃素軟膠囊」「Vitality」。
+- 五年以上的舊公告，標題改成「政府警告過這個產品」，因為現在的產品可能不同。
+- 要新增：在 `src/alerts.js` 照格式加一行，再跑 `npm test`。
+
+### 廣告被罰過
+主要資料是食藥署的開放資料「[違規食品廣告](https://data.gov.tw/dataset/6949)」和「[違規藥品廣告](https://data.gov.tw/dataset/14196)」（政府資料開放授權條款第 1 版）。官方查詢網站是 https://pmds.fda.gov.tw/illegalad/ 。
 
 - 只用「處分結案」的紀錄。輔導、未違規、沒寫結果的都不用。
 - 藥品檔裡「沒有執照的人賣藥」和「沒有登記的進口藥」不用，因為同名的藥可能是正常的。
 - 品牌和產品種類都對得上，而且是 5 年內的處罰，才顯示骷髏頭。比較舊或名稱只有一部分像，只會提醒自己比對。年數是 `docs/ads.js` 裡的 `YEARS`。
 - 官方說明：紀錄不代表產品違法，內容也可能更正。所以卡片寫的是「罰的是廣告，不代表產品有毒」。
 - 不放廠商和負責人的名字。
+- 開放資料裡沒有的名稱，從臺北市衛生局每月公告（115 年 1 月和 5 到 11 月）、桃園市衛生局（114 年 12 月、115 年 1 月）和食藥署 111 到 113 年度十大違規廣告補上，放在 `tools/more-ads.tsv`。
 
 **更新資料：** 從上面兩頁下載 CSV，執行 `node tools/ads.mjs 食品.csv 藥品.csv`，再跑 `npm test`。資料不會自動更新。
 

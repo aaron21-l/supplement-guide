@@ -26,8 +26,12 @@ for (const r of fined) {
   const d = day(r.處分日期), o = by.get(n);
   if (!o) by.set(n, { name, d, who: r.處分機關, n: 1 }); else { o.n++; if (d > o.d) Object.assign(o, { d, who: r.處分機關 }); }
 }
+// 各縣市公告裡有、食藥署開放資料還沒有的名稱
+const more = fs.readFileSync(new URL('more-ads.tsv', import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t'));
+let extra = 0;
+for (const [d, who, name] of more) { const n = norm(name); if (n && !by.has(n)) { by.set(n, { name, d, who, n: 1 }); extra++; } }
 const until = fined.map(r => day(r.處分日期)).sort().at(-1);
 const rows = [...by].sort((a, b) => b[1].d.localeCompare(a[1].d));
 fs.writeFileSync(new URL('../docs/ads.txt', import.meta.url), ['ads', until, rows.length, [...stop].join(' ')].join('\t') + '\n' + rows.map(([n, o]) => [n, o.name, o.d, o.who, o.n].join('\t')).join('\n') + '\n');
-console.log(`全部 ${all.length} 筆，被罰 ${fined.length} 筆，整理成 ${rows.length} 個產品名稱，最新 ${until}，常見字 ${stop.size} 個`);
+console.log(`全部 ${all.length} 筆，被罰 ${fined.length} 筆，整理成 ${rows.length} 個產品名稱（縣市公告補了 ${extra} 個），最新 ${until}，常見字 ${stop.size} 個`);
 if (process.env.SHOW) { const y = {}; for (const r of fined) { const k = day(r.處分日期).slice(0, 4); y[k] = (y[k] ?? 0) + 1; } console.log(y); console.log([...stop].slice(0, 400).join(' ')); }

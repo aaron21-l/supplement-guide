@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto'; import { DatabaseSync } from 'node:sqlite';
-import bot, { Stats } from '../src/index.js';
+import bot, { Stats } from '../src/index.js'; import { LIST } from '../src/alerts.js';
 const env = { LINE_CHANNEL_SECRET: 's', LINE_CHANNEL_ACCESS_TOKEN: 't', ADMIN_USER: 'boss', ADMIN_PASSWORD: 'pw-1', ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
 function world() {
   const db = new DatabaseSync(':memory:'), jobs = [];
@@ -42,6 +42,12 @@ test('bot: counts events but stores no message or LINE id', async () => {
   await w.call('/webhook', { method: 'POST', body: raw, headers: { 'x-line-signature': createHmac('sha256', 's').update(raw).digest('base64') } });
   assert.deepEqual(w.counts(), { 'line:text': 1, 'line:follow': 1, 'level:danger': 1, 'ai:fail': 1 });
   assert.doesNotMatch(JSON.stringify(['counts', 'checks', 'tries'].map(t => w.db.prepare('SELECT * FROM ' + t).all())), /secret|根治/);
+});
+test('warned products: counted apart from fined ads, and as a found search on the page', async () => {
+  offline(); const w = world(), raw = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, message: { type: 'text', id: '1', text: LIST[0].name } }] });
+  await w.call('/webhook', { method: 'POST', body: raw, headers: { 'x-line-signature': createHmac('sha256', 's').update(raw).digest('base64') } });
+  await w.call('/ads?ask', { method: 'POST', body: LIST[0].name }); const n = w.counts();
+  assert.equal(n['level:alert'], 1); assert.equal(n['level:skull'], undefined); assert.equal(n['ads:hit'], 1);
 });
 test('bot: a broken counter never stops the reply', async () => {
   let sent = 0; globalThis.fetch = async u => { if (String(u).endsWith('/reply')) sent++; return Response.json({}); };

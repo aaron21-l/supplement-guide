@@ -125,7 +125,7 @@ function bars(title, note, rows) {
 function board({ counts, checks }, days) {
   const today = day(), sum = (keys, d) => counts.reduce((a, c) => a + (keys.includes(c.key) && (!d || c.day === d) ? c.n : 0), 0);
   const list = Array.from({ length: days }, (_, i) => day(Date.now() - (days - 1 - i) * DAY)), daily = keys => list.map(d => ({ day: d, n: sum(keys, d) }));
-  const WEB = ['web:home', 'web:compare'], LINE = ['line:text', 'line:image', 'line:audio', 'line:group'], RED = ['level:danger', 'level:skull'];
+  const WEB = ['web:home', 'web:compare'], LINE = ['line:text', 'line:image', 'line:audio', 'line:group'], RED = ['level:danger', 'level:skull', 'level:alert'];
   const tile = (name, keys) => `<div class="tile"><span>${name}</span><b>${sum(keys, today).toLocaleString('en')}</b><small>近 ${days} 天共 ${sum(keys).toLocaleString('en')}</small></div>`;
   const last = checks[0], week = checks.filter(c => c.t > Date.now() - 7 * DAY), old = Date.now() - last.t > 2 * HOUR;
   const fine = !last.bad.length && !old;
@@ -143,10 +143,10 @@ function board({ counts, checks }, days) {
 <h3>今天的機器人</h3><p>AI 判讀 ${aiAll} 次，失敗 ${aiBad} 次。回覆沒送出 ${lost} 次。</p>${aiBad ? '<p class="note">AI 失敗多半是免費額度用完或忙線，那幾則改用關鍵字檢查，或請對方晚點再傳。</p>' : ''}<p class="note">想看詳細設定，打開 <a href="/status">設定檢查頁</a>。</p></div></div></section>
 <h2 class="sr">今天的使用量</h2><div class="tiles">${tile('今天網頁瀏覽', WEB)}${tile('今天 LINE 查證', LINE)}${tile('今天紅燈和骷髏頭', RED)}${tile('今天新加好友', ['line:follow'])}${tile('今天查違規廣告', ['ads:hit', 'ads:none'])}</div>
 <div class="grid">${columns('每天的網頁瀏覽', '首頁和比較頁被打開的次數，同一個人重看也會算', daily(WEB))}${columns('每天的 LINE 查證', '文字、圖片、語音，加上群組裡有回覆的訊息', daily(LINE))}
-${bars('判讀結果', `近 ${days} 天，機器人回覆的燈號`, [['骷髏頭（廣告被罰過）', 'skull', 'ink'], ['紅燈', 'danger', 'bad'], ['黃燈', 'caution', 'warn'], ['沒有明顯警訊', 'ok', 'gray'], ['一般問答', 'chat', 'gray']].map(([name, k, tone]) => ({ name, tone, n: sum(['level:' + k]) })))}
+${bars('判讀結果', `近 ${days} 天，機器人回覆的燈號`, [['骷髏頭（產品有問題）', 'alert', 'ink'], ['骷髏頭（廣告被罰過）', 'skull', 'ink'], ['紅燈', 'danger', 'bad'], ['黃燈', 'caution', 'warn'], ['沒有明顯警訊', 'ok', 'gray'], ['一般問答', 'chat', 'gray']].map(([name, k, tone]) => ({ name, tone, n: sum(['level:' + k]) })))}
 ${bars('最多人看的種類', `近 ${days} 天，網頁上被點開的保健食品`, topics)}
 ${bars('大家怎麼問', `近 ${days} 天，LINE 收到的查證`, [['文字', 'text'], ['圖片', 'image'], ['語音', 'audio'], ['群組', 'group']].map(([name, k]) => ({ name, n: sum(['line:' + k]) })))}
-${bars('網頁查違規廣告', `近 ${days} 天，在網頁上搜尋產品名稱`, [['查到處罰紀錄', 'hit'], ['沒有查到', 'none']].map(([name, k]) => ({ name, n: sum(['ads:' + k]) })))}</div>
+${bars('網頁查違規廣告', `近 ${days} 天，在網頁上搜尋產品名稱`, [['查到政府紀錄', 'hit'], ['沒有查到', 'none']].map(([name, k]) => ({ name, n: sum(['ads:' + k]) })))}</div>
 <footer>只記錄次數，不記錄訊息內容、LINE 帳號或搜尋的字。日期以台灣時間計算。</footer><div id="tip" role="status" hidden></div>`;
 }
 

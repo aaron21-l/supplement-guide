@@ -3,7 +3,7 @@
 const INK = '#222222';
 const TONE = {
   danger: { bg: '#C62828', fg: '#FFFFFF' }, caution: { bg: '#FFD54F', fg: INK }, ok: { bg: '#E0E0E0', fg: INK }, chat: { bg: '#1F5C3A', fg: '#FFFFFF' },
-  record: { bg: '#111111', fg: '#FFFFFF' }, // 黑色骷髏頭：廣告被政府處罰過
+  record: { bg: '#111111', fg: '#FFFFFF' }, // 黑色骷髏頭：產品被政府警告，或廣告被罰過
 };
 const LIGHT = { '🔴': '#FDE7E5', '🟡': '#FFF3C4', '⚪': '#EFEFEF' };
 const LOOK = { red: ['#C62828', '#FFFFFF'], green: ['#1F5C3A', '#FFFFFF'], plain: ['#E6F0E9', '#1F5C3A'] };
@@ -48,9 +48,9 @@ export const notice = (t, buttons) => flex(t, prose(t, undefined, '', buttons));
 // 中文在第一張，英文在第二張。LINE 會把兩張拉成一樣高，所以兩張的長度要接近
 export const greeting = ([zh, en], [toEn, toZh]) => flex(zh + '\n\n' + en, { type: 'carousel', contents: [prose(zh, [18, 16], toEn), prose(en, [16, 15], toZh)] });
 
-// 查到政府的處罰紀錄。r 是紀錄，said 是 AI 對這則訊息的結論
+// 查到政府的紀錄：alert 是產品本身有問題，record 是廣告被罰過。a.text 是 AI 對這則訊息的結論
 export function record(a, w, { url, share, about, heard }) {
-  const r = a.record, t = w.record, c = TONE.record.fg;
+  const r = a.alert ?? a.record, t = a.alert ? { ...w.alert, title: w.alert.title(r), sub: w.alert.sub(r), fair: w.alert.fair(r) } : w.record, c = TONE.record.fg;
   const note = heard ? w.heard(cut(heard, 36)) : about && w.about(cut(about, 11));
   const build = (nn, na) => bubble('record', [...text(t.title, 60, 24, { weight: 'bold', color: c }), ...text(t.sub, 80, 18, { weight: 'bold', color: c })], [
     ...text(note, 100, 15, { color: '#5A5A5A' }),
@@ -59,7 +59,7 @@ export function record(a, w, { url, share, about, heard }) {
     ...text(t.fair, 140, 16, { color: '#5A5A5A', margin: '8px' }),
     ...text(na && a.text, na, 18, { margin: '8px' }),
     { ...button(t.more, url, 'plain'), margin: '12px' },
-    { type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [button(w.call, 'tel:165', 'red'), ...(share ? [button(w.send, share, 'green')] : [])] },
+    { type: 'box', layout: 'horizontal', spacing: '8px', margin: '8px', contents: [a.alert ? button(t.call, 'tel:1919', 'red') : button(w.call, 'tel:165', 'red'), ...(share ? [button(w.send, share, 'green')] : [])] },
   ]);
   const long = w.latin ? 2 : 1, cards = [[30, 60 * long], [24, 36 * long], [20, 0]].map(x => build(...x));
   return flex([t.title, t.sub, t.name(r.name), t.when(r)].join('\n'), cards.find(b => height(b) <= ROOM) ?? cards.at(-1));

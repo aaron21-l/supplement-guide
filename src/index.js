@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import '../docs/data.js';
 import '../docs/tai.js';
 import '../docs/ads.js';
+import { alert, LIST } from './alerts.js';
 import { answer, greeting, notice, record } from './card.js';
 import { install } from './menu.js';
 import { add, admin, check, hit } from './admin.js';
@@ -23,6 +24,8 @@ const EN = {
   card: { danger: ['Red', "Don't buy it or send money for now"], caution: ['Yellow', 'Check before you decide'], ok: ['No clear warning signs', "But that doesn't mean it works"], chat: ['Supplement Ad Checker'] },
   latin: true, tap: x => `${x} (in Chinese)`, call: 'Call 165', about: x => `About: "${x}"`, heard: x => `I heard: "${x}"`, shop: 'Find a pharmacy',
   record: { title: '☠️ Penalised ad on record', sub: "Don't buy it yet", name: x => `"${x}"`, when: r => `Last penalty: ${r.date.slice(0, 4)}/${r.date.slice(4, 6)}/${r.date.slice(6)}${r.n > 1 ? `, ${r.n} in total` : ''}`, fair: 'The fine was for the ad. Check it is the same product.', more: 'See the records', share: 'The ad checker found a government penalty for an ad of this product. Could you take a look?' },
+  // 產品本身被政府警告：比廣告被罰嚴重，所以標題和說法都不同。old：五年以上的舊公告
+  alert: { title: r => r.old ? '☠️ Old government warning' : '☠️ Do not use this', sub: r => r.old ? 'Ask a pharmacist first' : 'The product has a problem', name: x => `"${x}"`, when: r => `${r.maybe ? 'May contain' : 'Found'}: ${r.what[1].join(', ')}. ${r.who[1]} ${r.date.slice(0, 4)}/${r.date.slice(4, 6)}/${r.date.slice(6)}`, fair: () => 'Already using it? Ask a doctor or pharmacist how to stop.', more: 'See the official notice', call: 'Call 1919', share: 'The ad checker found a government safety warning about this product. Could you take a look?' },
   near: n => `${n} older or similar-name ad penalties are on record. Check if it is the same product.`,
 };
 const ZH = {
@@ -33,6 +36,7 @@ const ZH = {
   card: { danger: ['紅燈', V.danger], caution: ['黃燈', V.caution], ok: ['沒有明顯警訊', '但不代表有效'], chat: ['保健食品照妖鏡'] },
   tap: x => '看更多：' + x.split('：')[0], call: '打 165', about: x => `關於：「${x}」`, heard: x => `我聽到：「${x}」`, shop: '查看附近藥局',
   record: { title: '☠️ 廣告被政府罰過', sub: '先不要買，查清楚再說', name: x => `「${x}」`, when: r => `最近一次：${ADS.when(r.date)}，${r.who}${r.n > 1 ? `。一共 ${r.n} 筆` : ''}`, fair: '罰的是廣告，不代表產品有毒。請比對是不是同一個產品。', more: '看政府的處罰紀錄', share: '照妖鏡查到，這個產品的廣告被政府罰過。可以幫我看看嗎？' },
+  alert: { title: r => r.old ? '☠️ 政府警告過這個產品' : '☠️ 政府說：不要用', sub: r => r.old ? '公告比較久了，先去問藥師' : '產品本身有問題，不只是廣告', name: x => `「${x}」`, when: r => `${r.maybe ? '可能含有' : '驗出'}：${r.what[0].join('、')}。${ADS.when(r.date)}，${r.who[0]}公布`, fair: () => '已經在用的人，帶著包裝去問醫師或藥師怎麼停。', more: '看政府的公告', call: '打 1919', share: '照妖鏡查到，政府警告過這個產品，產品本身有問題。可以幫我看看嗎？' },
   near: n => `另外，名稱很像或比較久以前的處罰紀錄，有 ${n} 筆。請比對是不是同一個。`,
 };
 const words = a => a.lang && a.lang !== 'zh' ? EN : ZH;
@@ -156,7 +160,7 @@ export default {
     if (url.pathname === '/hit') return hit(raw, req, ctx); // 網頁瀏覽次數
     if (url.pathname === '/ads') { // 網頁上的「查違規廣告」。?ask 是有人自己搜尋，產品頁的自動比對不算
       const r = await lookup(raw, env);
-      if (url.search === '?ask' && r.ok) ctx.waitUntil(Promise.resolve(add(ctx, [(await r.clone().json()).same.length ? 'ads:hit' : 'ads:none'])));
+      if (url.search === '?ask' && r.ok) { const x = await r.clone().json(); ctx.waitUntil(Promise.resolve(add(ctx, [x.alert || x.same.length ? 'ads:hit' : 'ads:none']))); }
       return r;
     }
     if (!await signed(raw, req.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET)) return new Response('bad signature', { status: 401 });
@@ -190,16 +194,20 @@ async function records(env) {
   return ads?.db ?? null;
 }
 async function lookup(q, env) {
-  const db = await records(env);
-  if (!db) return Response.json({ error: true }, { status: 503 });
+  const db = await records(env), bad = warned(q.slice(0, 80));
+  if (!db && !bad) return Response.json({ error: true }, { status: 503 });
   const { same, near, own } = ADS.find(db, q.slice(0, 80));
-  return Response.json({ until: db.until, vague: !own.length, same: same.slice(0, 20), near: near.slice(0, 20) });
+  return Response.json({ until: db?.until, vague: !bad && !own.length, alert: bad, same: same.slice(0, 20), near: near.slice(0, 20) });
 }
+// 產品本身被政府警告（src/alerts.js）。超過五年的舊公告，說法會緩和一點
+const warned = (...texts) => { const r = alert(...texts); return r && { ...r, old: +r.date < (new Date().getFullYear() - 5) * 10000 + 101 + new Date().getMonth() * 100 }; };
 // 名稱對得上才用骷髏頭；只有一部分像，就加一句提醒。查不到不會說「沒問題」
 async function checked(a, text, env) {
+  const said = (Array.isArray(a.products) ? a.products : []).filter(x => typeof x === 'string').slice(0, 5);
+  const bad = warned(text, a.heard, ...said); // 產品本身有問題最嚴重，先查
+  if (bad) return { ...a, alert: bad };
   const db = await records(env);
   if (!db) return a;
-  const said = (Array.isArray(a.products) ? a.products : []).filter(x => typeof x === 'string').slice(0, 5);
   let near = 0;
   for (const name of new Set([...said, ...ADS.names(text)])) {
     const x = ADS.find(db, name, !said.includes(name));
@@ -231,7 +239,7 @@ async function status(env) {
   ]);
   // 請 LINE 檢查每一種卡片的格式（只檢查，不會傳給任何人）
   const why = '食品不能說可以治病', ad = { reasons: [{ quote: '兩週根治', why }, { quote: '今天匯款', why }], steps: ['先不要付錢', '問家人'], links: ['lutein', 'claims'] };
-  const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why }), card({ ...ad, level: 'chat', text: why, record: { name: '測試', date: '20260101', who: '測試', n: 1, q: '測試' } }, env.SITE, { share: env.SITE })] : [];
+  const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why }), card({ ...ad, level: 'chat', text: why, record: { name: '測試', date: '20260101', who: '測試', n: 1, q: '測試' } }, env.SITE, { share: env.SITE }), card({ ...ad, level: 'chat', text: why, alert: { ...warned(LIST[0].name) } }, env.SITE, { share: env.SITE })] : [];
   const fine = (await Promise.all([samples.slice(0, 4), samples.slice(4)].map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
   const want = env.SITE + 'webhook', ready = me && hook?.active && hook.endpoint === want;
   const menu = ready && await install(env, ask, line); // 只有 LINE 真的接到這個網址時才裝選單，預覽版不會動到
@@ -245,7 +253,7 @@ async function status(env) {
       : code === 200 ? `${name} 可以用。${who === 'claude' ? '帳戶還要有餘額，AI 才會回答。' : '免費額度每天有上限，用完會改用關鍵字檢查。'}`
       : code === 'location' ? 'Google 說目前的伺服器位置不能使用。金鑰可能沒問題，請過幾分鐘再打開這一頁。'
       : `${name} 不能用（代碼 ${code}），請重新複製一次。`)
-    + li(db, db ? `違規廣告資料讀得到，整理到${ADS.when(db.until)}。` : '違規廣告資料讀不到，骷髏頭暫時不會出現。')
+    + li(db, db ? `違規廣告資料讀得到，整理到${ADS.when(db.until)}。另外有 ${LIST.length} 個政府警告過的產品。` : '違規廣告資料讀不到，骷髏頭暫時不會出現。')
     + (me ? li(fine, fine ? '大字卡片的格式通過 LINE 檢查。' : '大字卡片的格式沒有通過 LINE 檢查，會改傳一般文字。') : '')
     + (ready ? li(!menu, menu ? `四格選單還沒裝好：${safe(menu)}。請過幾分鐘再打開這一頁。` : '四格選單已經裝好，手機的一對一聊天看得到。') : '')
     + '</ul>');
@@ -282,7 +290,7 @@ async function handle(e, env) {
   await reply(e, env, [card(a, env.SITE, { share: family(a, env.SITE), shop: shop(a), heard: a.heard }), ...voice(a, env.SITE)], format(a, env.SITE));
 }
 
-const lamp = a => 'level:' + (a.record ? 'skull' : Object.hasOwn(SCHEMA_LEVELS, a.level) ? a.level : 'chat');
+const lamp = a => 'level:' + (a.alert ? 'alert' : a.record ? 'skull' : Object.hasOwn(SCHEMA_LEVELS, a.level) ? a.level : 'chat');
 
 // 選單和卡片上的按鈕
 function pressed(e, env) {
@@ -301,7 +309,7 @@ const shop = a => {
 
 // 文字都放進大字卡片。萬一 LINE 不收這張卡片，改傳一般文字，至少要有回答
 const pages = a => [...new Set(a.links ?? [])].filter(k => Object.hasOwn(LK, k));
-const card = (a, site, more) => a.record ? record(a, words(a), { url: link(site, 'ads=' + encodeURIComponent(a.record.q)), ...more }) : answer(a, words(a), { near: a.near && words(a).near(a.near), links: pages(a).filter(k => k !== 'pharmacy' || !(more?.shop || a.level === 'danger')).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
+const card = (a, site, more) => a.alert ? record(a, words(a), { url: a.alert.url, ...more }) : a.record ? record(a, words(a), { url: link(site, 'ads=' + encodeURIComponent(a.record.q)), ...more }) : answer(a, words(a), { near: a.near && words(a).near(a.near), links: pages(a).filter(k => k !== 'pharmacy' || !(more?.shop || a.level === 'danger')).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
 async function reply(e, env, messages, plain) {
   const send = m => line(env, 'message/reply', { replyToken: e.replyToken, messages: m });
   let r = await send(messages);
@@ -325,9 +333,9 @@ async function group(e, env) {
   if (called) text = text.replace(/[@＠]?(保健食品)?(小幫手|照妖鏡)[\s，,、:：!！]*/g, ' ').trim();
   if (called && !text && !m.quotedMessageId) return reply(e, env, [notice(CALLED)], CALLED);
   const a = await checked(await judge({ ...m, text }, env, called ? 'called' : 'watch'), text, env);
-  if (!called && !a.record && a.level !== 'danger' && !(a.level === 'caution' && !a.basic)) return; // AI 無法使用時，只有很明顯的才提醒
+  if (!called && !a.record && !a.alert && a.level !== 'danger' && !(a.level === 'caution' && !a.basic)) return; // AI 無法使用時，只有很明顯的才提醒
   env.seen.push('line:group', lamp(a));
-  const clip = called || a.record || a.level === 'danger' ? voice(a, env.SITE) : [];
+  const clip = called || a.record || a.alert || a.level === 'danger' ? voice(a, env.SITE) : [];
   // 卡片不能引用原訊息，所以把原訊息的開頭寫在卡片裡
   await reply(e, env, [card(a, env.SITE, { short: true, about: hide(text).replace(/\s+/g, ' ') }), ...clip], format(a, env.SITE, true));
 }
@@ -335,13 +343,13 @@ async function group(e, env) {
 // 台語錄音：紅黃燈先念提醒；只是提問時，念相關那一類的說明
 function voice(a, site) {
   if (words(a) === EN) return []; // 語音只有台語
-  const id = a.record && a.level !== 'danger' ? 'caution' : TAI[a.level] ? a.level : (a.links ?? []).find(k => TAI[k]);
+  const id = (a.record || a.alert) && a.level !== 'danger' ? 'caution' : TAI[a.level] ? a.level : (a.links ?? []).find(k => TAI[k]);
   return id ? [{ type: 'audio', originalContentUrl: new URL(`audio/${id}.mp3`, site).href, duration: TAI[id] }] : [];
 }
 
 // 有疑慮時，一鍵傳給家人（由長輩自己按下才會送出）
 function family(a, site) {
-  return a.record || a.level === 'danger' || a.level === 'caution' ? 'https://line.me/R/share?text=' + encodeURIComponent(a.record ? `${words(a).record.share}\n${link(site, 'ads=' + encodeURIComponent(a.record.q))}` : `${words(a).share(a)}\n${link(site, 'claims')}`) : '';
+  return a.alert || a.record || a.level === 'danger' || a.level === 'caution' ? 'https://line.me/R/share?text=' + encodeURIComponent(a.alert ? `${words(a).alert.share}\n${a.alert.name}\n${a.alert.url}` : a.record ? `${words(a).record.share}\n${link(site, 'ads=' + encodeURIComponent(a.record.q))}` : `${words(a).share(a)}\n${link(site, 'claims')}`) : '';
 }
 
 const image = (id, env) => fetch(`https://api-data.line.me/v2/bot/message/${id}/content`, { headers: { authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}` } });
@@ -447,6 +455,7 @@ async function judge(m, env, mode) {
 function format(a, site, short) {
   const [nr, ns, nl] = short ? [1, 1, 1] : [4, 3, 3];
   const w = words(a), t = w.record;
+  if (a.alert) { const r = a.alert, t = w.alert; return [t.title(r), t.sub(r), t.name(r.name), t.when(r), t.fair(r), a.text, t.more + '\n' + r.url].filter(Boolean).join('\n\n'); }
   if (a.record) return [t.title, t.sub, t.name(a.record.name), t.when(a.record), t.fair, a.text, t.more + '\n' + link(site, 'ads=' + encodeURIComponent(a.record.q))].filter(Boolean).join('\n\n');
   const p = [w.LV[a.level], a.heard && w.heard(a.heard), a.text, a.near && w.near(a.near)];
   if (a.reasons?.length) p.push(w.why + '\n' + a.reasons.slice(0, nr).map(x => `・${x.quote ? w.q(x.quote) : ''}${x.why}`).join('\n'));

@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto'; import fs from 'node:fs';
-import bot from '../src/index.js'; import { height, ROOM } from '../src/card.js';
+import bot from '../src/index.js'; import { height, ROOM } from '../src/card.js'; import { alert, LIST, WHAT } from '../src/alerts.js';
 const { norm, load, find, names } = globalThis.ADS;
 // 前三筆是食藥署查詢網站上的真實紀錄；「甲乙丙」是假的品牌，只用來測試
 const ROWS = [['優維特 VITA 維他命B1 50mg 高劑量 含鈣配方 硫胺素 錠狀 哺乳女性 修復神經 合利他命 解除疲勞 必需維生素', '20261231', '臺東縣衛生局', 1], ['美國原裝進口 VitalBulk 色胺酸（Tryptophan） 500mg 幫助入睡 安眠 抗焦慮 憂鬱 抑鬱 舒壓', '20261231', '臺東縣衛生局', 1], ['COO+3 大腦/眼睛/心臟血管/戒斷問題 專用組', '20261231', '臺東縣衛生局', 1], ['甲乙丙牌黃金葉黃素膠囊', '20250301', '臺北市政府衛生局', 3], ['甲乙丙牌黃金葉黃素膠囊60粒', '20260401', '臺北市政府衛生局', 2], ['陳年牌葉黃素', '20150401', '臺北市政府衛生局', 1]];
@@ -38,7 +38,35 @@ test('ads: the page can look up a name, and is told when a word is too broad', a
 const real = load(fs.readFileSync(new URL('../docs/ads.txt', import.meta.url), 'utf8'));
 test('ads: the real file is complete, has no seller column and finds known records', () => {
   const lines = real.body.trim().split('\n'); assert.equal(lines.length, real.total); assert.ok(real.total > 15000); assert.match(real.until, /^20\d{6}$/);
-  for (const l of lines) { const f = l.split('\t'); assert.equal(f.length, 5, l); assert.match(f[2], /^20\d{6}$/); assert.match(f[3], /衛生|食品藥物管理/, l); }
+  for (const l of lines) { const f = l.split('\t'); assert.equal(f.length, 5, l); assert.match(f[2], /^20\d{6}$/); assert.match(f[3], /衛生|食品藥物管理|食藥署/, l); }
   for (const q of ['聚安堂納豆紅麴', '大研生醫 1000 億益生菌']) assert.ok(find(real, q).same.length, q);
   for (const q of ['魚油', '維他命C', '感冒藥', '小綠人', '普拿疼', '紅麴和降膽固醇藥可以一起吃嗎', 'Life Extension 還原型 Q10', '船井']) assert.equal(find(real, q).same.length, 0, q);
 });
+
+// 產品本身有問題（src/alerts.js）
+test('alerts: every entry has a real date, a known finding, an official link and no duplicate name', () => {
+  const seen = new Set(); assert.ok(LIST.length > 200);
+  for (const x of LIST) {
+    assert.match(x.date, /^20[0-2]\d(0[1-9]|1[0-2])([0-2]\d|3[01])$/, x.name); assert.ok(x.date <= '20270102', x.name); assert.ok(x.what.some(w => w !== '?') && x.what.every(w => w === '?' || WHAT[w]), x.name);
+    assert.match(x.link, /^https:\/\/(www\.mohw\.gov\.tw|dep\.mohw\.gov\.tw|www\.info\.gov\.hk|www\.fda\.gov)\//);
+    for (const k of new Set(x.keys)) { assert.ok(!seen.has(k), k); seen.add(k); assert.ok(k.replace(/ /g, '').length >= 3, k); }
+    assert.equal(alert(x.name)?.name, x.name);
+  }
+});
+test('alerts: the full brand name must be there, so generic words and other brands are not blamed', () => {
+  for (const [q, n] of [['請問 ARTRI  KING 可以吃嗎', 'Artri King'], ['阿嬤買了全蠍筋骨通', '全蝎筋骨通'], ['長城清肺抑火片', '長城牌清肺抑火片'], ['美容院线速效减肥胶囊', '美容院線速效減肥膠囊'], ['牛頭牌通血丸', '牛頭牌通血丸']]) assert.equal(alert(q)?.name, n, q);
+  for (const q of ['清肺抑火片', '追風透骨丸', '銀翹解毒片', '通血丸', '龍角散', 'red bull', 'vitality', 'ultra bonus', 'pain relief', '減肥膠囊', '東革阿里', '膝蓋痛怎麼辦', '維骨力', '百痛', '', undefined]) assert.equal(alert(q), null, String(q));
+});
+test('alerts: a dangerous product gets its own wording, source and date, and wins over a fined ad', async () => {
+  const a = await send(msg('Artri King 好嗎'), { ...ans, products: ['Artri King'] }); assert.match(a.out, /☠️ 政府警告過|☠️ 政府說：不要用/); assert.match(a.out, /民國 111 年 4 月 20 日，美國 FDA公布/); assert.match(a.out, /fda\.gov/); assert.match(a.out, /tel:1919/); assert.doesNotMatch(a.out, /罰的是廣告|查看附近藥局/);
+  const b = await send({ message: { type: 'image', id: '9' } }, { ...ans, products: ['麥華黃靈草丸', '甲乙丙牌黃金葉黃素'] }); assert.match(b.out, /☠️ 政府說：不要用/); assert.match(b.out, /驗出：止痛藥、類固醇。民國 115 年 12 月 22 日，香港衞生署公布/); assert.match(b.out, /怎麼停/); assert.doesNotMatch(b.out, /廣告被政府罰過/);
+  assert.match((await send(msg('全蠍筋骨通有效嗎'), null)).out, /☠️ 政府警告過這個產品/); // AI 不能用、紀錄檔讀不到時也要能提醒
+  assert.match((await send(msg('全蠍筋骨通有效嗎'), ans, { ...env, ASSETS: undefined })).out, /可能含有：止痛藥、類固醇/);
+  const g = t => ({ source: { type: 'group', groupId: 'G' }, ...msg(t) }); assert.match((await send(g('Artri King 特價 990 元，快加賴訂購'), ans)).out, /☠️/);
+  assert.match((await send(msg('Is Artri King safe?'), { ...ans, lang: 'en', text: 'x' })).out, /US FDA 2022\/04\/20/);
+});
+test('alerts: every card fits one phone screen in Chinese and English', async () => {
+  for (const x of LIST) for (const lang of ['zh', 'en']) { const { msgs, out } = await send(msg(x.name), { ...ans, lang, text: '很長的字'.repeat(30) }); assert.match(out, /☠️/, x.name); assert.ok(height(msgs[0].contents) <= ROOM, `${x.name} ${lang} ${height(msgs[0].contents)}`); }
+});
+test('alerts: the page gets the alert too, even for a name with no fined ad', async () => { const x = await (await ask('百痛敵2X')).json(); assert.equal(x.alert.name, '百痛敵2X'); assert.equal(x.vague, false); assert.deepEqual(x.same, []); assert.equal((await (await ask('甲乙丙牌黃金葉黃素')).json()).alert, null); });
+test('ads: names from city lists are in the real file, and a month without a day reads well', () => { for (const q of ['睡眠邱比特', '戰慎唐膠囊', '原輔堂立順芯', '神農太醫堂千金方加味排毒祛濕飲']) assert.ok(find(real, q).same.length, q); assert.equal(globalThis.ADS.when('20251200'), '民國 114 年 12 月'); });
