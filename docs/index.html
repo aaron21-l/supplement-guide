@@ -33,6 +33,7 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 .call{background:var(--call);color:var(--callink)}.call b{color:var(--num);font-size:calc(58px*var(--k));line-height:1;font-weight:900}
 .hear{background:var(--act);color:var(--actink);border-color:var(--act);min-height:64px;font-size:calc(24px*var(--k));gap:12px;margin-top:8px}.hear svg{flex:none;width:1.3em;height:1.3em}
 #play h2{font-size:calc(28px*var(--k))}#play .row{margin-top:12px}#play button{width:auto;flex:1 1 auto;padding:8px 12px;white-space:nowrap;border:2px solid var(--line);background:var(--bg);color:var(--ink)}#play button:disabled{opacity:1;color:var(--soft);border-style:dashed;cursor:default}#play [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#play #pt{background:var(--act);color:var(--actink);border-color:var(--act)}#play p{font-size:calc(24px*var(--k));line-height:1.65}#play #pm{font-size:calc(18px*var(--k));color:var(--soft);margin:12px 0 0}#play #pm:empty{display:none}
+.act{background:var(--act);color:var(--actink);border-color:var(--act)}
 .map{background:var(--act);color:var(--actink);border-color:var(--act);min-height:84px;width:100%;gap:12px;font-size:calc(26px*var(--k));font-weight:900}.map svg{flex:none;width:1.5em;height:1.5em}
 .dial{background:var(--num);border-color:var(--num);color:var(--call);min-height:64px;font-size:calc(24px*var(--k))}
 @media(max-width:780px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tiles a{min-height:66px}.vs,.cols,.ba{grid-template-columns:minmax(0,1fr)}}
@@ -49,17 +50,17 @@ dialog{border:0;border-radius:16px;padding:28px;width:min(640px,94vw);max-height
 <div id="claims"><h3>說能治病，就先停下來</h3><ul><li>「治好」「降血糖」「不用開刀」</li><li>「不用再吃藥」</li><li>「今天最後一天」「先匯款」</li></ul><p>食品不能說可以預防、改善或治療疾病。<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=L0040140">法規第 5 條</a></p></div>
 <div id="label"><h3>有標章，也不是藥</h3><p>通過審查的「健康食品」會有小綠人標章和許可證字號，只能說核准的那項功效。沒有標章的是一般食品。</p><p>健康食品也不能治病。<a href="https://www.cna.com.tw/news/ahel/202507030182.aspx">食藥署說明（中央社）</a></p></div></div></div></section>
 <section class="band" id="pharmacy"><div class="in"><h2>想買，先去藥局問藥師</h2><button type="button" class="hear" data-talk="pharmacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px">
-<div><a class="btn map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%81%A5%E4%BF%9D%E7%89%B9%E7%B4%84%E8%97%A5%E5%B1%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22z"/><path d="M12 6.3v6.8M8.6 9.7h6.8" stroke-width="2.6"/></svg>用地圖找附近藥局</a><p>手機問能不能用您的位置，請按「允許」。位置只給 Google 地圖用，我們看不到。</p><p class="small">想確認是不是健保特約藥局，可以到<a href="https://info.nhi.gov.tw/INAE1000/INAE1000S01" target="_blank" rel="noopener">健保署網站查詢</a>。</p></div>
+<div><a class="btn map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%81%A5%E4%BF%9D%E7%89%B9%E7%B4%84%E8%97%A5%E5%B1%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22z"/><path d="M12 6.3v6.8M8.6 9.7h6.8" stroke-width="2.6"/></svg>用地圖找附近藥局</a><p>手機問能不能用您的位置，請按「允許」。位置只給 Google 地圖用，我們看不到。</p></div>
 <div><ul><li>出門前先打電話，問有沒有賣、有沒有開。</li><li>帶著平常吃的藥或藥袋，問能不能一起吃。</li><li>不要匯款給不認識的人。</li><li>藥局有賣，不代表一定有效。</li></ul></div></div></div></section>
 <section class="band call" id="help"><div class="in"><h2>不確定，就先打電話</h2><button type="button" class="hear" data-talk="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button><div class="cols" style="margin-top:24px"><div><b>165</b><p><a class="btn dial" href="tel:165">按這裡，打 165</a></p><p>懷疑是詐騙，或已經匯錢。</p></div><div><b>1919</b><p><a class="btn dial" href="tel:1919">按這裡，打 1919</a></p><p>問食品問題，或檢舉誇大廣告。</p></div></div></div></section>
-<section class="band"><div class="in small"><p>產品價格與份數引用自「保健品比較網站 NutrientCompare」，2026 年 12 月底至 2027 年 1 月 1 日讀取，會變動；點產品名稱可看原頁。該網站部分連結有分潤。每天花費是我們用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦。</p>
+<section class="band"><div class="in small"><p>產品價格與份數引用自「保健品比較網站 NutrientCompare」，2026 年 12 月底至 2027 年 1 月 1 日讀取，會變動；部分注意事項也參考該網站。每個產品頁的最下面有原始出處。每天花費是我們用價格除以份數，假設一天吃一份。產品只是舉例，不是推薦。</p>
 <p>台語解說是電腦合成的聲音，由<a href="http://tts001.ivoice.tw:8804/">陽明交通大學台語語音合成網站</a>產生，只供學生專題非商業使用。</p>
 <p>白話說明由學生專題整理，不能取代醫師或藥師。</p></div></section>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <dialog id="play" aria-labelledby="ph"><h2 id="ph"></h2><div class="row" role="group" aria-label="語言"><button type="button" data-lang="zh">國語</button><button type="button" data-lang="tai">台語</button></div><div class="row"><button type="button" id="pt"></button><button type="button" id="pc">關閉</button><button type="button" id="pg">找別的</button></div><p id="pm" role="status"></p><p id="px"></p></dialog>
-<script src="data.js"></script><script src="tai.js"></script>
+<script src="data.js"></script><script src="products.js"></script><script src="tai.js"></script>
 <script>{
-const $=i=>document.getElementById(i),{C,TALK,NC}=DATA,TAI=globalThis.TAI||{};
+const $=i=>document.getElementById(i),{C,TALK}=DATA,TAI=globalThis.TAI||{};
 let cur='fish-oil',tts=null;
 const HEAR=id=>`<button type="button" class="hear" data-talk="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>聽解說</button>`;
 const day=p=>p[1]/p[2],esc=s=>s.replace(/"/g,'&quot;');
@@ -68,8 +69,8 @@ function draw(){const c=C.find(x=>x.id===cur),max=Math.max(...c.p.map(day));
  $('c').innerHTML=`<h2>${c.n}</h2><p class="one">${c.one}</p>
 <div class="row">${HEAR(c.id)}<button id="ask">給藥師看的卡片</button><a class="btn" href="#pharmacy">查看附近藥局</a></div>
 <div class="vs"><div><h3>有沒有用？</h3><p class="tag">${c.level}</p><p>${c.ev}</p><p class="small">來源：${c.src.map(s=>`<a href="${s.u}">${s.n}</a>`).join('、')}</p></div>
-<div><h3>誰要小心？</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul><p>不確定，就先問藥師。</p></div>
-<div><h3>一天多少錢？</h3>${[...c.p].sort((a,b)=>day(a)-day(b)).map(p=>`<div class="pr"><a href="${NC}supplements/${p[3]}">${p[0]}</a><div class="track"><i style="width:${day(p)/max*100}%"></i></div><b>約 ${Math.round(day(p))} 元</b>　<span class="small">整瓶 ${p[1].toLocaleString()} 元</span></div>`).join('')}<p>貴不代表比較有效。</p></div></div>
+<div><h3>誰要小心？</h3><ul>${c.care.map(x=>`<li>${x}</li>`).join('')}</ul><p><a class="btn" href="compare.html#drugs">有在吃藥？先看這裡</a></p></div>
+<div><h3>一天多少錢？</h3>${[...c.p].sort((a,b)=>day(a)-day(b)).map(p=>`<div class="pr"><a href="compare.html#${p[3]}">${p[0]}</a>${SHOP.P[p[3]]?.mark?'　<span class="small">有健康食品字號</span>':''}<div class="track"><i style="width:${day(p)/max*100}%"></i></div><b>約 ${Math.round(day(p))} 元</b>　<span class="small">整瓶 ${p[1].toLocaleString()} 元</span></div>`).join('')}<p>貴不代表比較有效。</p><p><a class="btn act" href="compare.html#${c.id}">3 種產品比一比</a></p></div></div>
 <div class="ba"><div>瓶子上常這樣寫（示範）<p>${c.label}</p></div><div>白話就是<p>${c.one}</p></div></div>`}
 // 語音解說：國語用現成語音，台語播 audio/ 裡的 MP3
 const box=new Audio();let au=null,now='',lang='zh',turn=0,on=false;
