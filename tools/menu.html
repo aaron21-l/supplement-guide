@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- LINE 四格選單的原圖。改好後用瀏覽器以 1250×450、2 倍大小截圖，存成 docs/menu.png（2500×900，要小於 1 MB）。
+     四格的位置和動作寫在 src/menu.js。合併上線後打開 /status，就會自動換成新的選單 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:1250px;height:450px;padding:8px;background:#fff;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:10px;font:900 70px/1 "Noto Sans TC",sans-serif;letter-spacing:0}
+div{border-radius:24px;display:flex;align-items:center;justify-content:center;gap:20px;padding-bottom:6px;box-shadow:inset 0 -9px 0 #0002}
+svg{width:104px;height:104px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a{background:#ffdcae;color:#2b2118}.b{background:#1f5c3a;color:#fff}.c{background:#d5ebdc;color:#173f2a}.d{background:#b3261e;color:#fff}
+</style>
+<div class="a"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 9h19M6.5 13h6M6.5 16.5h4"/><path d="M5.6 6.5h.01M8.4 6.5h.01" stroke-width="2.4"/></svg>網站</div>
+<div class="b"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>語音輸入</div>
+<div class="c"><svg viewBox="0 0 24 24"><path d="M12 22s7.500-6.600 7.500-12.300A7.500 7.500 0 0 0 4.500 9.700C4.500 15.400 12 22 12 22z"/><path d="M12 6.300v6.800M8.600 9.700h6.800" stroke-width="2.600"/></svg>查看附近藥局</div>
+<div class="d"><svg viewBox="0 0 24 24"><path d="M6.600 3h3l1.700 4.600-2.200 1.700a12 12 0 0 0 5.600 5.600l1.700-2.200L21 14.400v3A3 3 0 0 1 18 20.500 15.500 15.500 0 0 1 3.500 6a3 3 0 0 1 3.100-3z" fill="currentColor"/></svg>撥打165</div>

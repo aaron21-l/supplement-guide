@@ -3,8 +3,9 @@ import { Buffer } from 'node:buffer';
 import '../docs/data.js';
 import '../docs/tai.js';
 import { answer, greeting, notice } from './card.js';
+import { install } from './menu.js';
 
-const { SYS, LK, V, basic } = globalThis.DATA;
+const { SYS, LK, V, C, basic } = globalThis.DATA;
 const TAI = globalThis.TAI ?? {};
 // LINE 內建的瀏覽器在部分手機上不能唸國語，所以請 LINE 改用手機的瀏覽器打開
 const link = (site, k) => `${site}?openExternalBrowser=1#${k}`;
@@ -12,12 +13,12 @@ const SCHEMA_LEVELS = { danger: 1, caution: 1, ok: 1, chat: 1 };
 // 固定文字的兩種語言。回覆內容由 AI 用對方的語言寫；中文以外的語言，標題和按鈕用英文
 const EN = {
   LV: { danger: "🔴 Red: Don't buy it or send money for now", caution: '🟡 Yellow: Check before you decide', ok: "⚪ No clear warning signs, but that doesn't mean it works" },
-  LK: { all: '12 common supplements', claims: 'Warning signs in ads', label: 'The official health food mark', help: 'Helplines', 'fish-oil': 'Fish oil', lutein: 'Lutein', probiotic: 'Probiotics', 'red-yeast-rice': 'Red yeast rice', glucosamine: 'Glucosamine', calcium: 'Calcium', 'b-complex': 'B vitamins', curcumin: 'Curcumin', coq10: 'CoQ10', collagen: 'Collagen', 'bitter-melon': 'Bitter melon', enzymes: 'Enzymes' },
+  LK: { all: '12 common supplements', claims: 'Warning signs in ads', label: 'The official health food mark', help: 'Helplines', pharmacy: 'Find a pharmacy', 'fish-oil': 'Fish oil', lutein: 'Lutein', probiotic: 'Probiotics', 'red-yeast-rice': 'Red yeast rice', glucosamine: 'Glucosamine', calcium: 'Calcium', 'b-complex': 'B vitamins', curcumin: 'Curcumin', coq10: 'CoQ10', collagen: 'Collagen', 'bitter-melon': 'Bitter melon', enzymes: 'Enzymes' },
   why: 'What to watch for', next: 'What to do next', more: 'Read more (in Chinese)', q: x => `"${x}": `,
   basic: '(AI is unavailable right now. This is only a keyword check and may miss things.)',
   share: a => `I got a message about a supplement. The ad checker says: ${EN.LV[a.level].slice(3)}. Could you take a look?`, send: 'Ask family',
   card: { danger: ['Red', "Don't buy it or send money for now"], caution: ['Yellow', 'Check before you decide'], ok: ['No clear warning signs', "But that doesn't mean it works"], chat: ['Supplement Ad Checker'] },
-  latin: true, tap: x => `${x} (in Chinese)`, call: 'Call 165', about: x => `About: "${x}"`,
+  latin: true, tap: x => `${x} (in Chinese)`, call: 'Call 165', about: x => `About: "${x}"`, heard: x => `I heard: "${x}"`, shop: 'Find a pharmacy',
 };
 const ZH = {
   LV: { danger: '🔴 紅燈：' + V.danger, caution: '🟡 黃燈：' + V.caution, ok: '⚪ ' + V.ok }, LK,
@@ -25,7 +26,7 @@ const ZH = {
   basic: '（AI 現在無法使用，這是關鍵字初步檢查，可能漏看。）',
   share: a => `我收到一則保健食品訊息，照妖鏡說：${V[a.level]}。可以幫我看看嗎？`, send: '傳給家人',
   card: { danger: ['紅燈', V.danger], caution: ['黃燈', V.caution], ok: ['沒有明顯警訊', '但不代表有效'], chat: ['保健食品照妖鏡'] },
-  tap: x => '看更多：' + x.split('：')[0], call: '打 165', about: x => `關於：「${x}」`,
+  tap: x => '看更多：' + x.split('：')[0], call: '打 165', about: x => `關於：「${x}」`, heard: x => `我聽到：「${x}」`, shop: '查看附近藥局',
 };
 const words = a => a.lang && a.lang !== 'zh' ? EN : ZH;
 
@@ -40,6 +41,8 @@ const SCHEMA = obj({
   links: list({ type: 'string', enum: Object.keys(LK) }),
   lang: { type: 'string', enum: ['zh', 'en', 'other'] },
 });
+// 語音要先寫下聽到的話，讓長輩確認有沒有聽錯
+const HEARD = obj({ heard: str, ...SCHEMA.properties });
 // 用哪一家 AI：有 Claude 金鑰就用 Claude，沒有才用 Google。兩個都沒有時只做關鍵字檢查
 const ai = env => env.ANTHROPIC_API_KEY ? 'claude' : env.GEMINI_API_KEY ? 'gemini' : '';
 // 隱私說明要和實際使用的服務一致。Google 免費版會用內容改進產品，也可能有人工查看
@@ -48,10 +51,11 @@ const WHERE = {
   gemini: ['內容會交給 Google 的 AI 判斷，可能被用來改進服務，也可能有人查看。', "Google's AI checks what you send. It may be used to improve their services and may be seen by reviewers."],
   '': ['目前只比對關鍵字，內容不會交給 AI。', 'For now your message is only checked against keywords. It is not sent to an AI.'],
 };
+const ears = env => ai(env) === 'gemini'; // 只有 Google 的 AI 能直接聽錄音
 // 每張卡片要在一個手機畫面內看完，改文字時請跑 npm test 檢查高度
 const hello = env => [`🔍 保健食品照妖鏡
 
-您好！看到保健食品廣告，先別急著買。傳文字或截圖給我，我幫您看有沒有誇大或詐騙。
+您好！看到保健食品廣告，先別急著買。${ears(env) ? '傳文字、截圖或語音給我' : '傳文字或截圖給我'}，我幫您看有沒有誇大或詐騙。
 
 🔴 紅燈：先不要買
 🟡 黃燈：先查清楚
@@ -61,7 +65,7 @@ const hello = env => [`🔍 保健食品照妖鏡
 
 我不能代替醫師或藥師。懷疑被騙，請撥 165。`, `🔍 Supplement Ad Checker
 
-Hi! Seen a supplement ad? Don't buy it yet. Send me the text or a screenshot.
+Hi! Seen a supplement ad? Don't buy it yet. ${ears(env) ? 'Send me text, a picture or your voice.' : 'Send me the text or a screenshot.'}
 
 🔴 Red: Don't buy it for now
 🟡 Yellow: Check first
@@ -71,7 +75,38 @@ Hide names, phone and account numbers. ${WHERE[ai(env)][1]}
 
 I can't replace a doctor or pharmacist. Scammed? Call 165.`];
 const HINT = ['往左滑 Swipe left for English', '往右滑看中文'];
-const CANT = '🔍 保健食品照妖鏡\n\n我只看得懂文字和圖片。請把訊息文字複製給我，或傳截圖。\n\nI can only read text and pictures. Please paste the text or send a screenshot.';
+const CANT = env => ears(env)
+  ? '🔍 保健食品照妖鏡\n\n我看得懂文字和圖片，也聽得懂語音。貼圖、影片和檔案我看不懂。\n\nI understand text, pictures and voice messages, but not stickers, videos or files.'
+  : '🔍 保健食品照妖鏡\n\n我只看得懂文字和圖片。請把訊息文字複製給我，或傳截圖。\n\nI can only read text and pictures. Please paste the text or send a screenshot.';
+// 選單「語音輸入」：手機會打開 LINE 的錄音鍵，同時出現這張說明
+const MAX = 60; // 一段語音最多幾秒
+const SPEAK = env => ears(env)
+  ? `🎤 請說給我聽\n\n按住麥克風說話，說完放開，就會傳給我。\n\n例如：「廣告說苦瓜可以治糖尿病，是真的嗎？」\n\n沒看到麥克風，請按打字框旁邊的麥克風。國語比較清楚，台語可以試試看。\n\n請不要說姓名、電話和帳號。${WHERE.gemini[0]}`
+  : '🎤 現在還聽不懂錄音\n\n請打字給我。不想打字，可以按鍵盤上的麥克風，用說的，手機會變成文字。';
+const LONG = '🎤 這段錄音太長了\n\n請一次說一分鐘以內，講重點就好。也可以打字，或傳截圖給我。';
+// 選單「查看附近藥局」：地圖由 Google 提供，位置只有地圖看得到，不會傳給機器人
+const MAP = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}&openExternalBrowser=1`;
+const NHI = 'https://info.nhi.gov.tw/INAE1000/INAE1000S01'; // 健保署的特約醫事機構查詢
+const SHOP = {
+  zh: [`📍 想買，先去藥局問藥師
+
+出門前先打電話，問有沒有賣。
+
+・帶著藥袋，問能不能一起吃
+・不要匯款給不認識的人
+・有賣，不代表一定有效
+
+地圖會用您的位置，我們看不到。`, [['用地圖找附近藥局', MAP('健保特約藥局'), 'green'], ['查健保特約藥局（健保署）', NHI, 'plain']]],
+  en: [`📍 Ask a pharmacist first
+
+Call first to check they sell it.
+
+・Bring your medicine list
+・Never send strangers money
+・It may still not work
+
+The map uses your location. We can't see it.`, [['Open the map', MAP('pharmacy'), 'green'], ['Official list (in Chinese)', NHI, 'plain']]],
+};
 const join = env => `🔍 保健食品照妖鏡
 
 大家好！看到像誇大廣告或詐騙的訊息，我會提醒大家。平常聊天，我不插話。
@@ -134,7 +169,9 @@ async function status(env) {
   const why = '食品不能說可以治病', ad = { reasons: [{ quote: '兩週根治', why }, { quote: '今天匯款', why }], steps: ['先不要付錢', '問家人'], links: ['lutein', 'claims'] };
   const samples = me ? [greeting(hello(env), HINT), notice(join(env)), ...['danger', 'caution', 'ok', 'chat'].map(level => { const a = { ...ad, level, text: why }; return card(a, env.SITE, { share: family(a, env.SITE) }); }), card({ ...ad, level: 'danger', text: why, lang: 'en' }, env.SITE, { short: true, about: why })] : [];
   const fine = (await Promise.all([samples.slice(0, 4), samples.slice(4)].map(messages => messages.length ? line(env, 'message/validate/reply', { messages }).then(async r => r.ok || void console.error('card refused', await r.text())).catch(() => false) : true))).every(Boolean);
-  const want = env.SITE + 'webhook', li = (ok, t) => `<li>${ok ? '✅' : '❌'} ${t}</li>`;
+  const want = env.SITE + 'webhook', ready = me && hook?.active && hook.endpoint === want;
+  const menu = ready && await install(env, ask, line); // 只有 LINE 真的接到這個網址時才裝選單，預覽版不會動到
+  const li = (ok, t) => `<li>${ok ? '✅' : '❌'} ${t}</li>`;
   return page('機器人設定檢查', '<ul>'
     + li(env.LINE_CHANNEL_SECRET, env.LINE_CHANNEL_SECRET ? 'LINE_CHANNEL_SECRET 已經填了。對不對，要在 LINE 按 Verify 才知道。' : '還沒填 LINE_CHANNEL_SECRET。')
     + li(me, me ? `LINE_CHANNEL_ACCESS_TOKEN 可以用，帳號是「${safe(me.displayName)}」。` : token ? 'LINE_CHANNEL_ACCESS_TOKEN 不能用，請重新複製一次。' : '還沒填 LINE_CHANNEL_ACCESS_TOKEN。')
@@ -144,6 +181,7 @@ async function status(env) {
       : code === 'location' ? 'Google 說目前的伺服器位置不能使用。金鑰可能沒問題，請過幾分鐘再打開這一頁。'
       : `${name} 不能用（代碼 ${code}），請重新複製一次。`)
     + (me ? li(fine, fine ? '大字卡片的格式通過 LINE 檢查。' : '大字卡片的格式沒有通過 LINE 檢查，會改傳一般文字。') : '')
+    + (ready ? li(!menu, menu ? `四格選單還沒裝好：${safe(menu)}。請過幾分鐘再打開這一頁。` : '四格選單已經裝好，手機的一對一聊天看得到。') : '')
     + '</ul>');
 }
 
@@ -165,16 +203,34 @@ async function handle(e, env) {
   if (e.source?.type !== 'user') return;
   const m = e.message;
   if (e.type === 'follow') return reply(e, env, [greeting(hello(env), HINT)], hello(env).join('\n\n——————————\n\n'));
+  if (e.type === 'postback') return pressed(e, env);
   if (e.type !== 'message') return;
-  if (m.type !== 'text' && m.type !== 'image') return reply(e, env, [notice(CANT)], CANT);
+  const say = t => reply(e, env, [notice(t)], t);
+  if (!['text', 'image'].includes(m.type) && !(m.type === 'audio' && ears(env))) return say(CANT(env));
+  if (m.type === 'audio' && m.duration > MAX * 1000) return say(LONG);
   await line(env, 'chat/loading/start', { chatId: e.source.userId, loadingSeconds: 30 }).catch(() => {});
   const a = await judge({ ...m, userId: e.source.userId }, env);
-  await reply(e, env, [card(a, env.SITE, { share: family(a, env.SITE) }), ...voice(a, env.SITE)], format(a, env.SITE));
+  await reply(e, env, [card(a, env.SITE, { share: family(a, env.SITE), shop: shop(a), heard: a.heard }), ...voice(a, env.SITE)], format(a, env.SITE));
 }
+
+// 選單和卡片上的按鈕
+function pressed(e, env) {
+  const d = e.postback?.data;
+  if (d === 'voice') return reply(e, env, [notice(SPEAK(env))], SPEAK(env));
+  const [text, buttons] = { pharmacy: SHOP.zh, 'pharmacy-en': SHOP.en }[d] ?? [];
+  if (text) return reply(e, env, [notice(text, buttons)], text + '\n\n' + buttons.map(([label, uri]) => label + '\n' + uri).join('\n\n'));
+}
+
+// 看完某一種保健食品，或問去哪裡買，就附上藥局按鈕。紅燈不附，免得像在叫人去買
+const shop = a => {
+  if (a.level === 'danger' || !(a.links ?? []).some(k => k === 'pharmacy' || C.some(c => c.id === k))) return;
+  const label = words(a).shop;
+  return { type: 'postback', label, displayText: label, data: words(a) === EN ? 'pharmacy-en' : 'pharmacy' };
+};
 
 // 文字都放進大字卡片。萬一 LINE 不收這張卡片，改傳一般文字，至少要有回答
 const pages = a => [...new Set(a.links ?? [])].filter(k => Object.hasOwn(LK, k));
-const card = (a, site, more) => answer(a, words(a), { links: pages(a).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
+const card = (a, site, more) => answer(a, words(a), { links: pages(a).filter(k => k !== 'pharmacy' || !(more?.shop || a.level === 'danger')).map(k => ({ label: words(a).tap(words(a).LK[k]), uri: link(site, k) })), ...more });
 async function reply(e, env, messages, plain) {
   const send = m => line(env, 'message/reply', { replyToken: e.replyToken, messages: m });
   let r = await send(messages);
@@ -219,6 +275,15 @@ function family(a, site) {
 const image = (id, env) => fetch(`https://api-data.line.me/v2/bot/message/${id}/content`, { headers: { authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}` } });
 const picture = async r => ({ type: 'image', source: { type: 'base64', media_type: (r.headers.get('content-type') || 'image/jpeg').split(';')[0], data: Buffer.from(await r.arrayBuffer()).toString('base64') } });
 
+// 錄音有時要等 LINE 處理一下（202）。LINE 的錄音是 m4a
+async function sound(id, env) {
+  let r = await image(id, env);
+  for (let i = 0; i < 3 && r.status === 202; i++) { await new Promise(ok => setTimeout(ok, 1000)); r = await image(id, env); }
+  if (r.status !== 200) throw new Error('audio ' + r.status);
+  const t = (r.headers.get('content-type') ?? '').split(';')[0];
+  return { type: 'audio', source: { media_type: /^audio\/(mpeg|mp3|wav|ogg|flac)$/.test(t) ? t : 'audio/m4a', data: Buffer.from(await r.arrayBuffer()).toString('base64') } };
+}
+
 async function claude(content, env) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 22000 });
   const r = await client.beta.messages.create({
@@ -237,10 +302,10 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 async function gemini(content, env, mode) {
   if (!env.GEMINI_API_KEY) throw new Error('no AI key');
-  const parts = content.map(c => c.type === 'image' ? { inlineData: { mimeType: c.source.media_type, data: c.source.data } } : { text: c.text });
+  const parts = content.map(c => c.source ? { inlineData: { mimeType: c.source.media_type, data: c.source.data } } : { text: c.text });
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: SYS }] }, contents: [{ role: 'user', parts }],
-    generationConfig: { maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: 'LOW' }, responseMimeType: 'application/json', responseJsonSchema: SCHEMA },
+    generationConfig: { maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: 'LOW' }, responseMimeType: 'application/json', responseJsonSchema: content.some(c => c.type === 'audio') ? HEARD : SCHEMA },
   });
   let last;
   for (const model of mode === 'watch' ? [...MODELS].reverse() : MODELS) {
@@ -276,18 +341,25 @@ async function judge(m, env, mode) {
       const lang = !mode && m.userId && (await ask(env, 'profile/' + m.userId))?.language; // 只傳圖時看不出對方用什麼語言，改看 LINE 的語言設定
       if (/^[a-z]{2,3}(-\w+)*$/i.test(lang || '') && !/^zh/i.test(lang)) content.push({ type: 'text', text: `使用者的手機語言是 ${lang}，請用這個語言回答。` });
     }
+    if (m.type === 'audio') {
+      content.push(await sound(m.id, env));
+      content.push({ type: 'text', text: '這是使用者用 LINE 傳來的錄音，可能是國語、台語或別的語言。JSON 最前面多一欄 heard：寫下使用者說的重點，最多 40 字，國語和台語都寫成繁體中文。聽不清楚就留空字串，不要猜。姓名、電話、帳號和身分證號碼不要寫出來。' });
+    }
     if (mode === 'called' && m.quotedMessageId) { // 引用圖片時試著讀圖；引用文字時 LINE 不提供內容
       const r = await image(m.quotedMessageId, env).catch(() => null);
       if (r?.ok && /^image\//.test(r.headers.get('content-type') ?? '')) content.push(await picture(r));
       else content.push({ type: 'text', text: '使用者引用了一則你看不到的訊息。如果沒有那則內容就無法回答，用 chat，請對方把文字貼在「照妖鏡」後面，或把圖片單獨傳給你。' });
     }
     if (mode === 'watch') content.push({ type: 'text', text: '這是家人群組裡的一則訊息，沒有人在問你。只有它本身是廣告、推銷或詐騙訊息，才用 danger 或 caution。家人聊天、關心、提醒吃藥、討論買東西，一律用 chat。' });
-    content.push({ type: 'text', text: `<訊息>\n${text || (content.some(c => c.type === 'image') ? '（只有圖片，請判讀圖片內容）' : '（沒有文字）')}\n</訊息>` });
+    content.push({ type: 'text', text: `<訊息>\n${text || (content.some(c => c.type === 'image') ? '（只有圖片，請判讀圖片內容）' : m.type === 'audio' ? '（只有錄音，請判讀錄音內容）' : '（沒有文字）')}\n</訊息>` });
     const a = await (ai(env) === 'claude' ? claude : gemini)(content, env, mode);
     if (!Object.hasOwn(SCHEMA_LEVELS, a?.level) || typeof a.text !== 'string') throw new Error('bad answer');
-    return a;
+    if (m.type !== 'audio') return a;
+    const heard = hide(typeof a.heard === 'string' ? a.heard : '').trim();
+    return heard ? { ...a, heard } : { level: 'chat', text: '我沒有聽清楚。請靠近手機，再說一次，或打字給我。', links: [] };
   } catch (x) {
     console.error('AI failed', x?.status ?? '', x instanceof SyntaxError ? 'bad JSON' : x?.message); // 不記錄長輩傳來的內容
+    if (m.type === 'audio') return { level: 'chat', text: '現在聽不了錄音。請過幾分鐘再說一次，或打字給我。急著確認是不是詐騙，請撥 165。', links: ['help'] };
     if (!raw) return { level: 'chat', text: '現在讀不到這張圖片。請過幾分鐘再傳，或把圖片裡的文字打給我。', links: ['claims'] };
     if (!/[\u4e00-\u9fff]/.test(raw)) return { lang: 'en', level: 'chat', text: "The AI is unavailable right now, so I can't check this message yet. Please try again in a few minutes. Before you pay anyone, call 165. For questions about medicine, ask a doctor or pharmacist.", links: ['help'] };
     const b = basic(raw);
@@ -300,7 +372,7 @@ async function judge(m, env, mode) {
 // 一般文字版，卡片傳不出去時才用。short：群組裡只留重點，不洗版
 function format(a, site, short) {
   const [nr, ns, nl] = short ? [1, 1, 1] : [4, 3, 3];
-  const w = words(a), p = [w.LV[a.level], a.text];
+  const w = words(a), p = [w.LV[a.level], a.heard && w.heard(a.heard), a.text];
   if (a.reasons?.length) p.push(w.why + '\n' + a.reasons.slice(0, nr).map(x => `・${x.quote ? w.q(x.quote) : ''}${x.why}`).join('\n'));
   if (a.steps?.length) p.push(w.next + '\n' + a.steps.slice(0, ns).map(x => '・' + x).join('\n'));
   const links = pages(a).slice(0, nl);

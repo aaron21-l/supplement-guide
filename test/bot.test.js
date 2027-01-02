@@ -2,14 +2,14 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import bot from '../src/index.js'; import { height, ROOM } from '../src/card.js';
 const env = { LINE_CHANNEL_SECRET: 's', LINE_CHANNEL_ACCESS_TOKEN: 't', ANTHROPIC_API_KEY: 'k' };
 // 把卡片裡看得到的字和網址依序接起來
-const flat = x => Array.isArray(x) ? x.map(flat).join('') : !x || typeof x !== 'object' ? '' : x.type === 'text' ? x.text + '\n' : flat([x.contents, x.header, x.body, x.footer]) + (x.action ? x.action.uri + '\n' : '');
+const flat = x => Array.isArray(x) ? x.map(flat).join('') : !x || typeof x !== 'object' ? '' : x.type === 'text' ? x.text + '\n' : flat([x.contents, x.header, x.body, x.footer]) + (x.action ? (x.action.uri ?? x.action.data) + '\n' : '');
 const parts = x => !x || typeof x !== 'object' ? [] : [x, ...Object.values(x).flatMap(parts)];
 async function send(ev, ai, sig, e = env) {
   const calls = []; globalThis.fetch = async (u, o) => { u = String(u); calls.push({ u, b: typeof o?.body === 'string' ? JSON.parse(o.body) : null });
     if (u.includes('anthropic')) return ai ? Response.json(ai) : Response.json({ type: 'error', error: { type: 'api_error', message: 'x' } }, { status: 500 });
     if (u.includes('generativelanguage')) { const x = ai?.(u); return x ? Response.json(x) : Response.json({ error: { code: 429 } }, { status: 429 }); }
     if (u.includes('/profile/')) return Response.json({ language: e.phone });
-    if (u.includes('/content')) return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } });
+    if (u.includes('/content')) return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': e.sound ?? 'image/jpeg' } });
     if (e.refuse && u.endsWith('/reply') && JSON.stringify(o.body).includes('flex')) return Response.json({ message: 'bad' }, { status: 400 });
     return Response.json({}); };
   const raw = JSON.stringify({ events: [{ type: 'message', replyToken: 'r', source: { type: 'user', userId: 'U' }, ...ev }] }), w = [];
@@ -86,3 +86,43 @@ test('if LINE refuses the card, the same answer goes out as plain text', async (
 test('red card can call 165', async () => { assert.match((await send(msg('苦瓜根治'), good)).out, /tel:165/); });
 test('privacy text for every AI service still fits one screen', async () => { for (const e of [gEnv, env, { ...env, ANTHROPIC_API_KEY: '' }]) for (const ev of [{ type: 'follow' }, { type: 'join', source: { type: 'group' } }]) { const c = (await send(ev, null, undefined, e)).msgs[0].contents; for (const b of c.contents ?? [c]) assert.ok(height(b) <= ROOM, height(b)); } });
 test('keyword answers fit one screen and keep the 165 and family buttons', async () => { const x = await send(msg('免開刀 祖傳秘方 黃斑部病變都消失 今天只要990 加賴 停藥 匯款')); assert.ok(height(x.msgs[0].contents) <= ROOM); assert.match(x.out, /tel:165/); assert.match(x.out, /line\.me\/R\/share/); assert.match(x.out, /關鍵字初步檢查/); });
+
+const press = data => ({ type: 'postback', message: undefined, postback: { data } });
+const say = (a, more = {}, e = gEnv) => send({ message: { type: 'audio', id: '5', duration: 4000, ...more } }, () => a && G(a), undefined, { ...e, sound: 'audio/x-m4a' });
+test('menu: the pharmacy button answers with a map and the official list, never with an AI call', async () => { const x = await send(press('pharmacy'), null, undefined, gEnv); assert.match(x.out, /google\.com\/maps\/search\/\?api=1&query=%E5%81%A5/); assert.match(x.out, /info\.nhi\.gov\.tw/); assert.match(x.out, /不代表一定有效/); assert.ok(height(x.msgs[0].contents) <= ROOM); assert.equal(gem(x).length, 0); const en = await send(press('pharmacy-en'), null, undefined, gEnv); assert.doesNotMatch(JSON.stringify(en.msgs), /[\u4e00-\u9fff]/); assert.ok(height(en.msgs[0].contents) <= ROOM); });
+test('menu: the voice button explains how to speak and who hears it', async () => { const x = await send(press('voice'), null, undefined, gEnv); assert.match(x.out, /按住麥克風/); assert.match(x.out, /Google.*有人查看/); assert.ok(height(x.msgs[0].contents) <= ROOM); assert.match((await send(press('voice'), null)).out, /還聽不懂錄音/); });
+test('menu: an unknown button stays silent', async () => { for (const d of ['x', 'toString', '__proto__']) assert.equal((await send(press(d), null, undefined, gEnv)).msgs, undefined); });
+test('voice message: the recording goes to Google and the card shows what was heard', async () => { const x = await say({ heard: '苦瓜可以治糖尿病嗎，我的電話 0912345678', ...bad }); const b = gem(x)[0].b; assert.deepEqual(b.contents[0].parts[0], { inlineData: { mimeType: 'audio/m4a', data: 'AQID' } }); assert.equal(b.generationConfig.responseJsonSchema.required[0], 'heard'); assert.match(x.out, /我聽到：「苦瓜可以治糖尿病嗎，我的電話 ［手機］」/); assert.match(x.out, /紅燈/); });
+test('voice message: unclear, unavailable, too long and unsupported all say what to do', async () => { assert.match((await say({ heard: ' ', ...bad })).out, /沒有聽清楚/); assert.match((await say(null)).out, /聽不了錄音/); const x = await say(bad, { duration: 61000 }); assert.match(x.out, /太長/); assert.equal(gem(x).length, 0); assert.match((await say(null, {}, env)).out, /只看得懂文字和圖片/); });
+test('group: recordings are never listened to', async () => { const x = await send({ source: { type: 'group' }, message: { type: 'audio', id: '5', duration: 900 } }, good, undefined, gEnv); assert.equal(x.calls.length, 0); });
+test('pharmacy button follows product answers, but never a red light, a group or a general answer', async () => { const f = async (a, ev = msg('魚油有用嗎')) => (await send(ev, () => G({ ...bad, ...a }), undefined, gEnv)); const ok = await f({ level: 'chat', links: ['fish-oil'] }); assert.match(ok.out, /查看附近藥局\npharmacy/); assert.ok(height(ok.msgs[0].contents) <= ROOM); assert.match((await f({ level: 'caution', links: ['lutein'] })).out, /傳給家人[^]*查看附近藥局/); assert.match((await f({ level: 'chat', links: ['pharmacy'] })).out, /查看附近藥局/); assert.match((await f({ level: 'chat', links: ['lutein'], lang: 'en' })).out, /Find a pharmacy\npharmacy-en/); for (const x of [await f({ links: ['lutein', 'pharmacy'] }), await f({ level: 'chat', links: ['claims'] }), await f({ level: 'chat', links: ['fish-oil'] }, inGroup('照妖鏡 魚油有用嗎'))]) assert.doesNotMatch(x.out, /藥局\npharmacy/); });
+
+// 假的 LINE 選單後台
+async function setup(box, e = {}) {
+  const ok = x => Response.json(x ?? {}), log = [];
+  globalThis.fetch = async (u, o = {}) => { u = String(u); const how = o.method ?? 'GET', id = u.match(/richmenu\/(m\d+)/)?.[1];
+    if (u.endsWith('/info')) return ok(info['/info']); if (u.includes('webhook/endpoint')) return ok({ endpoint: e.hook ?? 'https://w.test/webhook', active: true });
+    if (!u.includes('richmenu')) return ok(); log.push(how + ' ' + u.split('/bot/')[1]);
+    if (u.endsWith('/list')) return e.nolist ? new Response('', { status: 500 }) : ok({ richmenus: box.menus });
+    if (u.endsWith('/user/all/richmenu')) return box.now ? ok({ richMenuId: box.now }) : new Response('{}', { status: 404 });
+    if (u.endsWith('/content')) { assert.equal(o.headers['content-type'], 'image/png'); return e.noimage ? new Response('', { status: 400 }) : ok(); }
+    if (u.includes('/user/all/')) { box.now = id; return ok(); }
+    if (how === 'DELETE') { box.menus = box.menus.filter(m => m.richMenuId !== id); return ok(); }
+    const m = { ...JSON.parse(o.body), richMenuId: 'm' + ++box.n }; box.menus.push(m); return ok({ richMenuId: m.richMenuId }); };
+  const r = await bot.fetch(new Request('https://w.test/status'), { ...gEnv, ASSETS: { fetch: async () => new Response(e.image ?? 'png') } }, {});
+  return { log, t: await r.text() };
+}
+test('menu: opening the status page installs it once, replaces an old version and leaves other menus alone', async () => {
+  const box = { n: 2, now: 'm1', menus: [{ richMenuId: 'm1', name: '四格選單 old' }, { richMenuId: 'm2', name: '別人的' }] };
+  let x = await setup(box); assert.match(x.t, /✅ 四格選單已經裝好/); assert.equal(box.now, 'm3'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm3']);
+  const a = box.menus[1].areas; assert.deepEqual(a.map(s => s.action.label), ['網站', '語音輸入', '查看附近藥局', '撥打165']); assert.equal(a[1].action.inputOption, 'openVoice'); assert.equal(a[3].action.uri, 'tel:165'); assert.deepEqual(a.map(s => [s.bounds.x, s.bounds.y]), [[0, 0], [1250, 0], [0, 450], [1250, 450]]);
+  x = await setup(box); assert.ok(x.log.every(l => l.startsWith('GET'))); assert.match(x.t, /✅ 四格選單/);
+  await setup(box, { image: 'new picture' }); assert.equal(box.now, 'm4'); assert.deepEqual(box.menus.map(m => m.richMenuId), ['m2', 'm4']);
+});
+test('menu: failures are shown, leave the old menu working and clean up', async () => {
+  const box = { n: 1, now: 'm1', menus: [{ richMenuId: 'm1', name: '四格選單 old' }] };
+  assert.match((await setup(box, { noimage: true })).t, /❌ 四格選單還沒裝好：LINE 不接受選單圖片 400/); assert.deepEqual([box.now, box.menus.length], ['m1', 1]);
+  assert.match((await setup(box, { nolist: true })).t, /❌ 四格選單/); assert.equal(box.menus.length, 1);
+  const x = await setup(box, { hook: 'https://other.test/webhook' }); assert.equal(x.log.length, 0); assert.doesNotMatch(x.t, /四格選單/);
+});
+test('menu picture meets the limits of LINE', async () => { const { readFileSync } = await import('node:fs'); const b = readFileSync(new URL('../docs/menu.png', import.meta.url)); assert.ok(b.length < 1e6); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [2500, 900]); });
