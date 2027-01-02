@@ -6,6 +6,8 @@ import '../docs/ads.js';
 import { alert, LIST } from './alerts.js';
 import { answer, greeting, notice, record } from './card.js';
 import { install } from './menu.js';
+import { add, admin, check, hit } from './admin.js';
+export { Stats } from './admin.js';
 
 const { SYS, LK, V, C, basic } = globalThis.DATA;
 const TAI = globalThis.TAI ?? {}, ADS = globalThis.ADS;
@@ -135,13 +137,19 @@ const SCAM = /中獎|領獎|飆股|穩賺|保證獲利|解除分期|帳戶.{0,4}
 // 單純說「轉帳 200 元給你」不算，家人常這樣講
 const suspicious = t => t.length >= 12 && (SCAM.test(t) || (PRODUCT.test(t) && SELL.test(t)) || (basic(t.replace(/匯款|匯錢|轉帳|ATM/gi, '')).level !== 'ok' && (PRODUCT.test(t) || SELL.test(t))));
 
-const KEYS = ['LINE_CHANNEL_SECRET', 'LINE_CHANNEL_ACCESS_TOKEN', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY'];
+const KEYS = ['LINE_CHANNEL_SECRET', 'LINE_CHANNEL_ACCESS_TOKEN', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'ADMIN_USER', 'ADMIN_PASSWORD'];
+// seen：這次發生了什麼，處理完一起計數（只記次數，見 src/admin.js）
+const setup = (env, origin) => {
+  env = { ...env, SITE: env.SITE_URL || origin + '/', seen: [] }; // 網頁和機器人放在同一個網址
+  for (const k of KEYS) env[k] = (env[k] ?? '').trim(); // 貼金鑰時常多帶到空白或換行
+  return env;
+};
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    env = { ...env, SITE: env.SITE_URL || url.origin + '/' }; // 網頁和機器人放在同一個網址
-    for (const k of KEYS) env[k] = (env[k] ?? '').trim(); // 貼金鑰時常多帶到空白或換行
+    env = setup(env, url.origin);
+    if (/^\/admin(\/|$)/.test(url.pathname)) return admin(req, env, ctx, () => health(env));
     if (req.method === 'GET') {
       if (url.pathname === '/line') return addFriend(env);
       if (url.pathname === '/status') return status(env);
@@ -149,12 +157,22 @@ export default {
     }
     if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
     const raw = await req.text();
-    if (url.pathname === '/ads') return lookup(raw, env); // 網頁上的「查違規廣告」
+    if (url.pathname === '/hit') return hit(raw, req, ctx); // 網頁瀏覽次數
+    if (url.pathname === '/ads') { // 網頁上的「查違規廣告」。?ask 是有人自己搜尋，產品頁的自動比對不算
+      const r = await lookup(raw, env);
+      if (url.search === '?ask' && r.ok) { const x = await r.clone().json(); ctx.waitUntil(Promise.resolve(add(ctx, [x.alert || x.same.length ? 'ads:hit' : 'ads:none']))); }
+      return r;
+    }
     if (!await signed(raw, req.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET)) return new Response('bad signature', { status: 401 });
     // 先回 200 給 LINE，再處理訊息；Cloudflare 最多再給 30 秒
-    for (const e of JSON.parse(raw).events ?? []) ctx.waitUntil(handle(e, env).catch(x => console.error('event failed', x?.message)));
+    for (const e of JSON.parse(raw).events ?? []) {
+      const mine = { ...env, seen: [] };
+      ctx.waitUntil(handle(e, mine).catch(x => { mine.seen.push('send:fail'); console.error('event failed', x?.message); }).then(() => add(ctx, mine.seen)));
+    }
     return new Response('ok');
   },
+  // 每 30 分鐘自動檢查一次（時間設在 wrangler.toml），結果顯示在 /admin
+  async scheduled(event, env, ctx) { env = setup(env, 'https://site.internal'); await check(ctx, () => health(env)); },
 };
 
 const ask = (env, path) => fetch('https://api.line.me/v2/bot/' + path, { headers: { authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}` } }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -197,6 +215,18 @@ async function checked(a, text, env) {
     if (said.includes(name)) near = Math.max(near, x.near.length);
   }
   return near ? { ...a, near } : a;
+}
+
+// 後台用的健康檢查：每一項只回答正不正常。AI 只確認金鑰和連線，不會用掉判讀額度
+async function health(env) {
+  const good = (u, headers) => fetch(u, { headers, signal: AbortSignal.timeout(10000) }).then(r => r.ok).catch(() => false), who = ai(env), token = env.LINE_CHANNEL_ACCESS_TOKEN;
+  const [page, me, hook, brain, db] = await Promise.all([
+    env.ASSETS?.fetch(env.SITE).then(r => r.ok).catch(() => false),
+    token && ask(env, 'info'), token && ask(env, 'channel/webhook/endpoint'),
+    who === 'claude' ? good('https://api.anthropic.com/v1/models/claude-opus-5-6', { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }) : who === 'gemini' && good(GEMINI + MODELS[0], { 'x-goog-api-key': env.GEMINI_API_KEY }),
+    records(env),
+  ]);
+  return { page: !!page, line: !!me, hook: !!(env.LINE_CHANNEL_SECRET && hook?.active && hook.endpoint?.endsWith('/webhook')), ai: !!brain, ads: !!db };
 }
 
 // 設定檢查頁：只說有沒有設好，不會顯示任何金鑰
@@ -246,16 +276,21 @@ async function handle(e, env) {
   if (e.source?.type === 'group' || e.source?.type === 'room') return group(e, env);
   if (e.source?.type !== 'user') return;
   const m = e.message;
+  if (e.type === 'follow') env.seen.push('line:follow');
   if (e.type === 'follow') return reply(e, env, [greeting(hello(env), HINT)], hello(env).join('\n\n——————————\n\n'));
   if (e.type === 'postback') return pressed(e, env);
   if (e.type !== 'message') return;
   const say = t => reply(e, env, [notice(t)], t);
   if (!['text', 'image'].includes(m.type) && !(m.type === 'audio' && ears(env))) return say(CANT(env));
   if (m.type === 'audio' && m.duration > MAX * 1000) return say(LONG);
+  env.seen.push('line:' + m.type);
   await line(env, 'chat/loading/start', { chatId: e.source.userId, loadingSeconds: 30 }).catch(() => {});
   const a = await checked(await judge({ ...m, userId: e.source.userId }, env), m.text ?? '', env);
+  env.seen.push(lamp(a));
   await reply(e, env, [card(a, env.SITE, { share: family(a, env.SITE), shop: shop(a), heard: a.heard }), ...voice(a, env.SITE)], format(a, env.SITE));
 }
+
+const lamp = a => 'level:' + (a.alert ? 'alert' : a.record ? 'skull' : Object.hasOwn(SCHEMA_LEVELS, a.level) ? a.level : 'chat');
 
 // 選單和卡片上的按鈕
 function pressed(e, env) {
@@ -282,7 +317,7 @@ async function reply(e, env, messages, plain) {
     console.error('LINE refused the card', await r.text());
     r = await send([{ type: 'text', text: plain.slice(0, 4900) }]);
   }
-  if (!r.ok) console.error('LINE reply failed', r.status, await r.text());
+  if (!r.ok) { env.seen.push('send:fail'); console.error('LINE reply failed', r.status, await r.text()); }
 }
 
 // 群組模式：有人叫「照妖鏡」才回答；沒人叫時，只在紅燈或黃燈時提醒，其他一律安靜
@@ -299,6 +334,7 @@ async function group(e, env) {
   if (called && !text && !m.quotedMessageId) return reply(e, env, [notice(CALLED)], CALLED);
   const a = await checked(await judge({ ...m, text }, env, called ? 'called' : 'watch'), text, env);
   if (!called && !a.record && !a.alert && a.level !== 'danger' && !(a.level === 'caution' && !a.basic)) return; // AI 無法使用時，只有很明顯的才提醒
+  env.seen.push('line:group', lamp(a));
   const clip = called || a.record || a.alert || a.level === 'danger' ? voice(a, env.SITE) : [];
   // 卡片不能引用原訊息，所以把原訊息的開頭寫在卡片裡
   await reply(e, env, [card(a, env.SITE, { short: true, about: hide(text).replace(/\s+/g, ' ') }), ...clip], format(a, env.SITE, true));
@@ -398,10 +434,12 @@ async function judge(m, env, mode) {
     content.push({ type: 'text', text: `<訊息>\n${text || (content.some(c => c.type === 'image') ? '（只有圖片，請判讀圖片內容）' : m.type === 'audio' ? '（只有錄音，請判讀錄音內容）' : '（沒有文字）')}\n</訊息>` });
     const a = await (ai(env) === 'claude' ? claude : gemini)(content, env, mode);
     if (!Object.hasOwn(SCHEMA_LEVELS, a?.level) || typeof a.text !== 'string') throw new Error('bad answer');
+    env.seen.push('ai:ok');
     if (m.type !== 'audio') return a;
     const heard = hide(typeof a.heard === 'string' ? a.heard : '').trim();
     return heard ? { ...a, heard } : { level: 'chat', text: '我沒有聽清楚。請靠近手機，再說一次，或打字給我。', links: [] };
   } catch (x) {
+    env.seen.push('ai:fail');
     console.error('AI failed', x?.status ?? '', x instanceof SyntaxError ? 'bad JSON' : x?.message); // 不記錄長輩傳來的內容
     if (m.type === 'audio') return { level: 'chat', text: '現在聽不了錄音。請過幾分鐘再說一次，或打字給我。急著確認是不是詐騙，請撥 165。', links: ['help'] };
     if (!raw) return { level: 'chat', text: '現在讀不到這張圖片。請過幾分鐘再傳，或把圖片裡的文字打給我。', links: ['claims'] };

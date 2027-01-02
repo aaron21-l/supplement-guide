@@ -33,4 +33,7 @@ addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('look')
  e.innerHTML=`<div role="group" aria-label="字的大小"><span>字</span>${btn('size',S)}<button type="button" id="hue" aria-expanded="false" aria-controls="hues">換顏色</button></div><div id="hues" role="group" aria-label="顏色" hidden>${btn('look',L)}</div>`;
  e.onclick=x=>{const d=x.target.dataset;if(x.target.id==='hue'){const h=document.getElementById('hues');h.hidden=!h.hidden;x.target.setAttribute('aria-expanded',!h.hidden);return}
   if(!d.size&&!d.look)return;if(d.size)v.size=d.size;if(d.look)v.look=d.look;apply();if(d.look){document.getElementById('hues').hidden=true;document.getElementById('hue').setAttribute('aria-expanded','false');document.getElementById('hue').focus()}try{localStorage.setItem(K,JSON.stringify(v))}catch{}};apply()});
+// 只算「哪一頁被打開幾次」，不記是誰。見 src/admin.js
+const tell=p=>{try{const h=location.hash.slice(1);if(p||/^[a-z0-9-]{1,30}$/.test(h))navigator.sendBeacon('/hit',p+(/^[a-z0-9-]{1,30}$/.test(h)?'#'+h:''))}catch{}};
+if(location.protocol==='https:'||location.hostname==='localhost'){tell(/compare/.test(location.pathname)?'compare':'home');addEventListener('hashchange',()=>tell(''))}
 }
